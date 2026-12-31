@@ -20,7 +20,7 @@ export function settings(app) {
   const { hub } = app, among = oneOpen(), area = changing(), offs = [];
   const keep = (...more) => offs.push(...more);
   // This phone comes first, above everything that holds words of the server: another machine sends people here for the code, and the first row with that title has to be the true one.
-  const place = leaf(app, 'Settings', { load: () => hub.loadAllowed() }, phonePart(app, keep), area.el, el('div.stack', {}, voicePart(app, keep), chatPart(app), aboutPart(app)));
+  const place = leaf(app, 'Settings', { load: () => hub.loadAllowed() }, phonePart(app, keep), area.el, el('div.stack', {}, morePart(app), voicePart(app, keep), chatPart(app), aboutPart(app)));
   let computer = null;
   place.keep(hub.watch((state, before) => {
     if (!state.settings) return state.link === 'offline' ? area.show('away', () => unreachable(app, 'the rest')) : area.show('pending', () => pending(4));
@@ -92,6 +92,12 @@ function computerPart(app, among) {
     show(state) { for (const one of shows) one(state); },
     end() { ends.forEach((off) => off()); allowed.end(); },
   };
+}
+
+/** Beeko can do much more than watch. Whoever wants that turns it on here, on this phone. */
+function morePart(app) {
+  const all = toggle({ label: 'Show everything', on: app.prefs.get('all'), onchange: (on) => { app.prefs.set('all', on); app.toast(on ? 'Mail, calendar, websites, memory and more are in the menu now.' : 'The menu is short again.'); } });
+  return group({ title: `What ${app.brand.name} shows` }, living(row({ icon: 'spark', title: 'Show everything', text: 'Mail, calendar, memory, skills and other machines', end: all })).el);
 }
 
 /** Everything about the voice has its own page. */

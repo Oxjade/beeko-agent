@@ -1,5 +1,6 @@
 // What this phone remembers about itself. Everything about Beeko is kept by the computer.
 const first = {
+  all: false,        // show everything Beeko can do, and not only what is watched
   aloud: false,      // read answers aloud
   captions: true,    // show the words of a spoken conversation
   voice: '', speed: 1, // voice: which voice of the phone, when the phone speaks

@@ -144,6 +144,15 @@ export class Pretend {
     this.#send({ type: 'message', message }); this.#send({ type: 'done', message });
   }
 
+  /** A card that belongs to no reply, such as the one for a button on the first screen. then(outcome) hears how it ended. */
+  ask(wanted, then) {
+    const card = { id: randomId(9), kind: 'allow', at: this.at(), expires: this.at() + CARD_MS, ...wanted };
+    this.#cards.push({ card, off: this.#later(CARD_MS, () => this.#answered(card.id, 'expired', {})), then });
+    this.#send({ type: 'ask', card });
+  }
+  /** Something that happens a little later. */
+  soon(ms, fn) { this.#later(ms, fn); }
+
   // ---- Inside ----
   #later(ms, fn) { const off = after(ms, () => { this.#offs.delete(off); if (!this.#closed) fn(); }); this.#offs.add(off); return off; }
   #ready() {

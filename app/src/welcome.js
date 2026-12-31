@@ -16,7 +16,7 @@ export function welcome(app, { note } = {}) {
   const later = (node, ms) => { node.classList.add('later'); node.style.animationDelay = `${wait + ms}ms`; return node; };
   return {
     el: el('section.screen.welcome', { 'aria-label': 'Welcome' }, el('div.orb'),
-      el('div.greet', {}, headline(`Hi, I'm ${app.brand.name}.`, { delay: wait }), later(el('p', { role: note ? 'status' : undefined }, note ?? "I'm your own agent. I run on your server. You talk to me from here."), 260)),
+      el('div.greet', {}, headline(`Hi, I'm ${app.brand.name}.`, { delay: wait }), later(el('p', { role: note ? 'status' : undefined }, note ?? "I watch what you run, and tell you when something breaks."), 260)),
       el('div.foot', {}, later(start, 400), later(button('Try the demo', () => app.startDemo(), 'plain'), 480))),
     // Beeko looks at the button once, to say where to go on.
     show() { offs.push(after(wait + 1500, () => { app.orb.look(0, -0.95); offs.push(after(1100, () => app.orb.look())); })); },

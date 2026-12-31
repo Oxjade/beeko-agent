@@ -53,7 +53,7 @@ export async function openControl(beeko, { problem = () => {}, path = controlPat
     },
     pair({ wait }, line) {
       const way = beeko.way();
-      if (!way.at) return { ok: false, why: 'way', way };
+      if (!way.at && !(way.mode === 'none' && !process.env.BEEKO_CONTAINER)) return { ok: false, why: 'way', way };
       over({ over: 'other' });
       const { link, until } = beeko.newCode();
       if (parts.store.devices().length) beeko.hub.say({ text: `A pairing code was made on ${called(parts.name)}.` }, false); // So nobody is let in unseen.

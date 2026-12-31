@@ -457,7 +457,7 @@ test('a server with a public address: no link holds it, and only the server itse
     for (const host of [PUBLIC, '2a01:4f8:1:2::10', '[2a01:4f8:1:2::10]', '8.8.8.8', 'example.com']) assert.throws(() => one.newCode(host), /is not a private address/);
     assert.deepEqual([await page(one.port), await answers(one.port, '127.0.0.2')], ['ok', false]);
     await until(() => one.of('log').length === 2);
-    assert.match(one.of('log')[1].text, /^Test PC has a public address, .*\n1\. .*BEEKO_URL=https.*\n2\. .*BEEKO_ADDRESS=100\.101\.102\.103\nFound here: tailscale0 has 100\.101\.102\.103\.$/);
+    assert.match(one.of('log')[1].text, /^To see it right now, no phone or domain is needed\. .*npm run pair.*\n\nTest PC has a public address, .*\n1\. .*BEEKO_URL=https.*\n2\. .*BEEKO_ADDRESS=100\.101\.102\.103\nFound here: tailscale0 has 100\.101\.102\.103\.$/);
     await one.stop();
   }
 });

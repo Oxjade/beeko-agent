@@ -96,12 +96,12 @@ test('alarms come at once: that something runs again does not use up their numbe
   hub.now = failed('b.service', 'nginx.service'); await hub.pass(5 * MINUTE);
   assert.match(hub.said().at(-1), /^nginx\.service on atlas has failed/);
 });
-test('an alarm can be looked into when there is an AI. That something is over cannot', async (t) => {
+test('an alarm leads to what helps, with an AI and without. That something is over does not', async (t) => {
   const ai = await fakeAI(), hub = await start(t);
   hub.now = failed('a.service'); await hub.pass(5 * MINUTE);
   hub.store.changeModel({ baseUrl: ai.url, model: 'fake', key: 'sk-good' });
   hub.now = failed('b.service'); await hub.pass(15 * MINUTE);
-  assert.deepEqual(hub.messages().map(({ text, problem }) => [text.split(' ')[0], problem]), [['a.service', undefined], ['b.service', true], ['a.service', undefined]]);
+  assert.deepEqual(hub.messages().map(({ text, problem }) => [text.split(' ')[0], problem]), [['a.service', true], ['b.service', true], ['a.service', undefined]]);
   ai.close();
 });
 test('several alarms at once are one message, and each stands alone in it', async (t) => {

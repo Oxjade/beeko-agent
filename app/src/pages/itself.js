@@ -9,7 +9,7 @@ import { list, living } from './living.js';
 
 const OFTEN = [[0, 'Only alarms'], [1, 'Every hour'], [2, 'Every 2 hours'], [4, 'Every 4 hours']];
 export const MORNING = '08:00'; // What the switch turns on when no time was ever chosen.
-const NAMES = { server: 'The server', internet: 'The internet', line: 'The line at home', machines: 'Other machines', mail: 'Mail', calendar: 'Calendar', home: 'Home', weather: 'Weather', page: 'Pages', pages: 'Pages', texts: 'Texts', reminders: 'Reminder' };
+const NAMES = { server: 'The server', internet: 'The internet', line: 'The line at home', sites: 'Websites you named', machines: 'Other machines', mail: 'Mail', calendar: 'Calendar', home: 'Home', weather: 'Weather', page: 'Pages', pages: 'Pages', texts: 'Texts', reminders: 'Reminder' };
 
 export const oftenLine = (every) => (OFTEN.find(([hours]) => hours === every) ?? [0, `Every ${every} hours`])[1];
 export const briefLine = (time) => (time ? inClock(time) : 'Off');

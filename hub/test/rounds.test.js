@@ -334,10 +334,10 @@ test('only alarms: the AI is never asked. And when it does not answer, the mails
 test('from the phone: how often, which sources, "Nothing more about this", and taking that back', async () => {
   const ai = await fakeAI(), hub = await start({ ai, sources: [{ name: 'mail', news: async () => [] }] }), one = await readyPhone(hub, ai);
   one.send({ type: 'getItself' });
-  assert.deepEqual(await one.until('itself'), { type: 'itself', every: 2, brief: null, sources: ['server', 'internet', 'line', 'mail'].map((name) => ({ name, on: true })), quietNews: false, wake: false, muted: [], spent: 0 });
+  assert.deepEqual(await one.until('itself'), { type: 'itself', every: 2, brief: null, sources: ['server', 'internet', 'line', 'sites', 'mail'].map((name) => ({ name, on: true })), quietNews: false, wake: false, muted: [], spent: 0 });
   one.send({ type: 'setItself', every: 4, sources: ['server', 'mail'], quietNews: true });
   const chosen = await one.until('itself');
-  assert.deepEqual([chosen.every, chosen.quietNews, chosen.sources.map(({ on }) => on)], [4, true, [true, false, false, true]]);
+  assert.deepEqual([chosen.every, chosen.quietNews, chosen.sources.map(({ on }) => on)], [4, true, [true, false, false, false, true]]);
   one.send({ type: 'setItself', sources: ['server', 'fridge'] });
   const refused = await one.until('settingsError');
   assert.deepEqual([refused.about, refused.error], ['itself', 'Beeko cannot look at "fridge" right now. Connect it first.']);

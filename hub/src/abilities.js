@@ -7,6 +7,7 @@ import { ability as machines } from './machines/ability.js';
 import { ability as people } from './people/ability.js';
 import { ability as ring } from './ring/ability.js';
 import { ability as screen } from './screen/ability.js';
+import { ability as watch } from './watch/ability.js';
 
 /**
  * @typedef {import('./server.js').Parts} Parts
@@ -32,4 +33,4 @@ import { ability as screen } from './screen/ability.js';
  */
 
 /** @type {Ability[]} In this order for ever, because the prompt is built from it. */
-export const abilities = [browser, connect, helpers, itself, machines, people, ring, screen];
+export const abilities = [browser, connect, helpers, itself, machines, people, ring, screen, watch];

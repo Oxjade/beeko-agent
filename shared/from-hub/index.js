@@ -8,8 +8,9 @@ import * as itself from './itself.js';
 import * as machines from './machines.js';
 import * as people from './people.js';
 import * as ring from './ring.js';
+import * as watch from './watch.js';
 
-const all = [base, browser, connect, helpers, itself, machines, people, ring];
+const all = [base, browser, connect, helpers, itself, machines, people, ring, watch];
 export const messages = (kit) => Object.assign({}, ...all.map((one) => one.messages(kit)));
 /** The names alone. The app keeps the last one of each in state.last. */
 export const names = Object.keys(messages(new Proxy({}, { get: () => () => true })));

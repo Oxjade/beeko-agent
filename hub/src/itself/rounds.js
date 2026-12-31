@@ -359,7 +359,7 @@ export class Rounds {
       text: [...texts.slice(0, 2 * RULES.lines), ...(texts.length > 2 * RULES.lines ? [`And ${texts.length - 2 * RULES.lines} more. Ask me what is wrong.`] : [])].join('\n\n'), // For the AI, the voice and an older app. Each stands alone, or four of them read like one.
       ...listOf(told, past, result.over),
       why: told.length ? 'I look around every 5 minutes, and this could not wait.' : result.over.length ? 'I told you about this before, and now it is over.' : 'I look around every 5 minutes, and kept this for you while I was quiet.',
-      ...(rows.length && { mute: this.#offer(rows) }), ...(told.length && isReady(this.parts.store.model()) && { problem: true }), ...(seen.length && { outside: true, seen }),
+      ...(rows.length && { mute: this.#offer(rows) }), ...(told.length && { problem: true }), ...(seen.length && { outside: true, seen }),
     });
   }
   #say(kind, message) {

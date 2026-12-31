@@ -109,12 +109,12 @@ test('a code ends with the command, with a newer code, with its time and with Be
   await one.stop();
 });
 
-test('a server without a safe way: the command says what is missing, and makes no code', { skip }, async () => {
+test('a server without a safe way: it can be seen over a line with ssh at once, and how phones get there stands in the status', { skip }, async () => {
   const one = await here({ address: undefined });
-  const { code, out, problem } = await one.beeko('pair');
-  assert.deepEqual([code, out], [1, '']);
-  assert.match(problem, /has a public address.*\n1\. .*BEEKO_URL=.*\n2\. .*BEEKO_ADDRESS=/);
-  assert.equal((await one.beeko('status')).code, 0);
+  const { code, out } = await one.beeko('pair', '--link');
+  assert.equal(code, 0); assert.match(out, /^http:\/\/127\.0\.0\.1:\d+\/#pair=\S+\n$/, 'the link leads only to this server itself');
+  const { out: is } = await one.beeko('status');
+  assert.match(is, /has a public address.*\n1\. .*BEEKO_URL=.*\n2\. .*BEEKO_ADDRESS=/);
   await one.stop();
 });
 

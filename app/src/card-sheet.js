@@ -23,7 +23,7 @@ export { learn, offerFinger };
 const actions = [
   [/^Send .+ to your phone\?$/, 'Send'], [/^Run /, 'Run'], [/^Create /, 'Create'], [/^Change /, 'Apply change'], [/^Delete /, 'Delete'], [/^Open /, 'Open'], [/^Start /, 'Start'],
   [/^Read this /, 'Read'], [/^Unlock /, 'Unlock'], [/^Lock /, 'Lock'], [/^Turn on /, 'Turn on'], [/^Turn off /, 'Turn off'], [/^Take a picture /, 'Take picture'],
-  [/^Set this reminder/, 'Set reminder'], [/^Forget this/, 'Forget'], [/^Remove this /, 'Remove'],
+  [/^Set this reminder/, 'Set reminder'], [/^Forget this/, 'Forget'], [/^Remove this /, 'Remove'], [/^Restart /, 'Restart'], [/^Install the updates/, 'Install'],
   ...verbs,
 ];
 /** What the main button says: the action's own word when it is clear, otherwise "Allow". */

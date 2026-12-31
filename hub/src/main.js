@@ -19,7 +19,8 @@ for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => {
 const say = (text) => (first ? first.push(text) : console.log(text));
 const reach = () => reachText(beeko.way(), beeko.hub.parts.name);
 async function showCode() {
-  if (!beeko.way().at) return console.log(`\n${reach()}`);
+  const { at, mode } = beeko.way();
+  if (!at && (mode !== 'none' || process.env.BEEKO_CONTAINER)) return console.log(`\n${reach()}`);
   const { link } = beeko.newCode();
   control?.event({ type: 'code' });
   console.log(await codeText(link, beeko.way().mode, beeko.hub.parts.name));

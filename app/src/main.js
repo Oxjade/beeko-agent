@@ -17,6 +17,7 @@ import { createPlaces } from './places.js';
 import { loadPrefs } from './prefs.js';
 import { createToast, openSheet } from './sheet.js';
 import { home } from './home.js';
+import { now } from './now.js';
 import { chat } from './chat.js';
 import { spoken as saidBefore, stepsOf } from './chat-steps.js';
 import { cards } from './cards.js';
@@ -33,7 +34,7 @@ const QUIET_MS = 1500; let isQuiet; const quiet = new Promise((done) => { isQuie
 const welcome = () => import('./welcome.js'), question = () => import('./welcome-link.js');
 const withButton = (make) => (...all) => { const place = make(...all); lively(place.el, column.querySelector('.place:not([inert]) .composer .speak')); return place; };
 const table = {
-  home: { kind: 'fade', make: withButton(home) },
+  home: { kind: 'fade', make: (...all) => (prefs.get('all') ? withButton(home)(...all) : now(...all)) }, // prefs.all: the person wants to see everything at once, see settings.js.
   chat: { kind: 'morph', make: withButton(chat) },
   welcome: { kind: 'fade', make: async (...all) => (await welcome()).welcome(...all) },
   connect: { kind: 'push', make: async (...all) => (await welcome()).connect(...all) },
@@ -182,7 +183,7 @@ async function arrive(place) {
   if (!what || app.demo || hub.state.link === 'none') return;
   if (location.hash === place) history.replaceState(history.state, '', location.pathname + location.search);
   await doorway;
-  await places.go(what === 'phones' ? what : 'chat', {}, { instant: true });
+  await places.go(what === 'phones' ? what : !prefs.get('all') && !hub.state.settings?.ready ? 'home' : 'chat', {}, { instant: true }); // Without an AI only an alarm comes that way, and the first screen has the button that puts it right.
   if (!id) return;
   await loaded();
   if (await loaded(({ cards }) => cards.some((card) => card.id === id), 2500)) app.cards.show(id); // A phone that was asleep hears of it in a moment.
@@ -222,8 +223,8 @@ async function connectTo(text) {
   if (own) device.saved.set('hub', { ...saved, own });
   if (old?.origin === saved.origin) question().then(({ replaceEntry }) => replaceEntry(hub, old.deviceId, saved.deviceId)).catch(() => {});
 }
-/** Goes in after connecting: to the choice of an AI when there is none yet, otherwise home. */
-function enter(how) { return places.go(hub.state.settings?.ready ? 'home' : 'ai', {}, { under: 'all', kind: 'fade', ...how }); }
+/** Goes in after connecting. The first screen needs no AI, so nobody has to choose one before they have seen what Beeko does. */
+function enter(how) { return places.go(hub.state.settings?.ready || !prefs.get('all') ? 'home' : 'ai', {}, { under: 'all', kind: 'fade', ...how }); }
 /** The app without a server. scene: how it starts, see demo.js. */
 async function startDemo({ scene, how } = {}) {
   const { Pretend } = await import('./demo.js');
@@ -314,10 +315,10 @@ async function start() {
     const closed = shut(); // Before the first place stands.
     await places.go('home', {}, { instant: true });
     if (closed) door(); // It comes a moment later than the places below, so it lies over all of them.
-    if (link) follow(link); else if (/^#(card|chat|phones)/.test(location.hash)) arrive(location.hash); else if (Date.now() - prefs.get('last') < AGE) places.go('chat', {}, { instant: true });
+    if (link) follow(link); else if (/^#(card|chat|phones)/.test(location.hash)) arrive(location.hash); else if (prefs.get('all') && Date.now() - prefs.get('last') < AGE) places.go('chat', {}, { instant: true });
     if (prefs.get('awaited')) import('./voice-first.js').then(({ waitForVoice }) => waitForVoice(app)); // The app was closed while the voice was on its way to the server.
     // Paired, but the AI was never chosen.
-    loaded().then(async (state) => { await doorway; if (!state.settings.ready) places.go('ai', {}, { under: 'all', kind: 'fade' }); });
+    loaded().then(async (state) => { await doorway; if (prefs.get('all') && !state.settings.ready) places.go('ai', {}, { under: 'all', kind: 'fade' }); });
   }
 }
 if (globalThis.beekoManual || ask.has('demo')) window.beeko = app;

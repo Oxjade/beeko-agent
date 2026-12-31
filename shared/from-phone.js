@@ -8,11 +8,12 @@ import * as itself from './from-phone/itself.js';
 import * as machines from './from-phone/machines.js';
 import * as people from './from-phone/people.js';
 import * as ring from './from-phone/ring.js';
+import * as watch from './from-phone/watch.js';
 import { MAX, MAX_TEXT } from './protocol.js';
 
 /** @typedef {import('./protocol.js').FromPhone} FromPhone */
 
-const more = Object.assign({}, ...[browser, connect, helpers, itself, machines, people, ring].map((one) => one.messages));
+const more = Object.assign({}, ...[browser, connect, helpers, itself, machines, people, ring, watch].map((one) => one.messages));
 const name = plain(MAX.name);
 const triggers = list(MAX.triggers, words(MAX.trigger));
 function zone(value) {

@@ -16,7 +16,7 @@ const once = (names, what) => assert.deepEqual(names.filter((name, i) => names.i
 
 test('no two abilities bring the same thing, and no tool is without text or code', () => {
   once(abilities.map(({ name }) => name), 'ability');
-  assert.deepEqual(abilities.map(({ name }) => name), ['browser', 'connect', 'helpers', 'itself', 'machines', 'people', 'ring', 'screen']); // Everything that goes through all of them goes in this order, so it stays.
+  assert.deepEqual(abilities.map(({ name }) => name), ['browser', 'connect', 'helpers', 'itself', 'machines', 'people', 'ring', 'screen', 'watch']); // Everything that goes through all of them goes in this order, so it stays.
   once([...base, ...abilities.flatMap(({ definitions = [] }) => definitions)].map(({ name }) => name), 'tool');
   for (const key of ['parts', 'actions', 'doors', 'errors']) once(abilities.flatMap((one) => Object.keys(one[key] ?? {})), key);
   for (const { name, definitions = [], bodies = [], drawers = [] } of abilities) {

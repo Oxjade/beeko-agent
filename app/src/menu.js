@@ -12,9 +12,12 @@ import { round } from './screens.js';
 const base = [['chat', 'Chat'], ['schedules', 'Schedules'], ['memory', 'Memory'], ['skills', 'Skills'], ['house', 'Lights and home'], ['phones', 'Phones'], ['settings', 'Settings']];
 const all = more.reduce((list, [name, text, before]) => list.toSpliced(list.findIndex(([other]) => other === before), 0, [name, text]), base), shown = ([name]) => name !== 'house' || later.smartHome; // An older server has no abilities, so their words stay away.
 
+/** What is there until somebody asks for everything. */
+const few = [['home', 'Now'], ['chat', 'Messages'], ['phones', 'Phones'], ['settings', 'Settings']];
+
 export function menu(app) {
-  const { hub, places, orb } = app, entries = (hub.state.abilities.length ? all : base).filter(shown);
-  const first = places.list.at(-1), here = entries.findIndex(([name]) => name === (first === 'home' ? 'chat' : first)); // The start is the beginning of the chat.
+  const { hub, places, orb } = app, entries = !app.prefs.get('all') ? few : (hub.state.abilities.length ? all : base).filter(shown);
+  const first = places.list.at(-1), here = entries.findIndex(([name]) => name === (first === 'home' && app.prefs.get('all') ? 'chat' : first)); // The start is the beginning of the chat.
   let bright = here, finger = null, chosen = null, at = 0, away = 0, top = false, held = null, pushed = false;
 
   // lit: 0 dim, 1 bright. late: follows the menu itself, and the lower words are slower.

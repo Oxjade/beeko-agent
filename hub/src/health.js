@@ -219,7 +219,7 @@ async function settingsOf(look) {
   return sitesIn(texts.filter(Boolean).join('\n'), await look.file('/etc/caddy/Caddyfile') ?? '');
 }
 /** A short one is renewed when a third of its time is left. A quarter means that this did not work. */
-const isLate = ({ ends, life }, now) => ends !== null && ends - now < (life < 42 * DAY_MS ? life / 4 : 14 * DAY_MS);
+export const isLate = ({ ends, life }, now) => ends !== null && ends - now < (life < 42 * DAY_MS ? life / 4 : 14 * DAY_MS);
 /** Nobody but the person who runs this server names an address outside: BEEKO_URL and BEEKO_CERTIFICATES. All other names are only asked for at this machine itself.
  *  @returns {Promise<Health['certificates']>} */
 async function certificatesOf(look, kept, now, url, given) {

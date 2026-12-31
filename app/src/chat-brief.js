@@ -8,12 +8,12 @@ import { isOrder, order } from './pages/order.js';
 import { inSentence, itselfOf, MORNING, mute, setItself, sourceName } from './pages/itself.js';
 import { answerIt, openThing } from './thing.js';
 
-const SIGNS = { wait: 'finger', done: 'check', server: 'server', internet: 'network', line: 'network', machines: 'server', mail: 'mail', calendar: 'calendar', home: 'home', page: 'link', pages: 'link', texts: 'chat', reminders: 'bell' };
+const SIGNS = { wait: 'finger', done: 'check', server: 'server', internet: 'network', line: 'network', sites: 'globe', machines: 'server', mail: 'mail', calendar: 'calendar', home: 'home', page: 'link', pages: 'link', texts: 'chat', reminders: 'bell' };
 
 /** What can be asked about a line that has nothing else behind it, or null. The words of the line never go into it: they may come from a mail, and
  *  what the person writes counts as their own. */
 export const questionFor = ({ from, warn }, server) => ({
-  server: warn ? `What needs attention on ${server}?` : `How is ${server} doing?`, internet: 'How was the internet connection last night?', line: 'How is the internet at home?', mail: 'Which mails need an answer?',
+  server: warn ? `What needs attention on ${server}?` : `How is ${server} doing?`, internet: 'How was the internet connection last night?', line: 'How is the internet at home?', sites: 'Do my websites work?', mail: 'Which mails need an answer?',
   calendar: 'What is in my calendar today?', page: 'What is new on the pages you watch?', pages: 'What is new on the pages you watch?', texts: 'Which texts came in?', reminders: 'What did I want to be reminded of today?', weather: 'What will the weather be like today?',
 })[from] ?? null;
 
@@ -84,6 +84,8 @@ export const askAbout = (at, now) => `You wrote to me about a problem (${when(at
 function ways(chat, { opens = [], problem, at }) {
   const things = opens.filter(({ mail, event }) => mail || event).slice(0, 4), [one] = things, whose = ({ who }) => (things.length > 1 && who ? ` from ${who.slice(0, 40)}` : '');
   const { allow } = opens.find((item) => item.allow) ?? {};
+  const { app } = chat, simple = !app.demo && !app.hub.state.settings?.ready;
+  if (problem && simple) return el('div.asks.ways-in', {}, button('Show me', () => app.go('home'), 'small soft-button'));
   if (problem) return el('div.asks.ways-in', {}, button('Look into it', () => chat.say(askAbout(at)), 'small soft-button'));
   if (!one && !allow) return null;
   return el('div.asks.ways-in', {}, allow && button('Allow sending', () => toRights(chat.app, allow), 'small soft-button'), things.length === 1 && one.mail && button('Answer', () => answerIt(chat, one.mail), 'small soft-button'),

@@ -1,12 +1,34 @@
 # Beeko
 
-**Own your compute. Own your agent.**
+**Beeko watches what you run, and tells you when something breaks. Say yes, and it fixes it.**
 
-Beeko is your own self-hosted agent. Run it on a VPS, a home server or your own PC, connect the AI you choose, and control it from your phone. It looks after your server, uses the web, your mail and your calendar, and asks for your yes before anything leaves or changes.
+A backup that failed for a month. A website that has been down since the night. A disk that filled up. Things you run break without a word, and you find out when you need them. Beeko looks every five minutes and tells you on your phone.
 
-Beeko is free and needs no account with us. You choose the AI: DeepSeek, any service that works like OpenAI, or Ollama, a free program that runs an AI on your own server. If you use a service, you pay it yourself, with your own key.
+- **One screen:** "Everything works." or "2 things need you.", with one button for each.
+- **No AI needed,** no account and no key. The checks are plain code on your own server.
+- **Your websites too:** type an address, and Beeko tells you when it stops working and when it works again.
+- **Nothing changes without your yes.** The card shows the exact command.
 
-Your chats, settings and keys stay on your server. What leaves it is what the AI service needs to answer you, the web pages and network tests you ask for, and what you let it send to the services you connect. When you ask for the weather, or give your morning brief a town, the name of the town and its place on the map go to Open-Meteo (open-meteo.com).
+## Try it
+
+You need a machine with Linux that stays on: a rented server (a VPS), a home server, a mini PC, a Raspberry Pi or your own PC. It needs [Node.js](https://nodejs.org) 22.18 or newer and [Git](https://git-scm.com).
+
+```bash
+git clone https://github.com/Oxjade/beeko-agent beeko
+cd beeko
+npm install
+npm start
+```
+
+At home, press Enter and scan the QR code with your phone in the same network. On a rented server, type `npm run pair` in a second terminal: it shows how to open Beeko on your own PC at once, without a domain. To keep it running, read [Install it](#install-it).
+
+What it cannot do: warn you when the machine it runs on is dead or has no internet, because then nobody is left to send anything. It looks every five minutes and speaks about a website only when it is still down at the next look, so a message can take ten minutes. A phone rings with the app closed only over HTTPS.
+
+## More, when you want it
+
+With an AI that you choose, you can also talk to Beeko: DeepSeek, any service that works like OpenAI, or Ollama, a free program that runs an AI on your own server. If you use a service, you pay it yourself, with your own key. Mail, calendar, the web, memory and other machines wait under Settings, "Show everything". All of it is described below.
+
+Your chats, settings and keys stay on your server. What leaves it is what the AI service needs to answer you, the look at the websites you named, the web pages and network tests you ask for, and what you let it send to the services you connect. When you ask for the weather, or give your morning brief a town, the name of the town and its place on the map go to Open-Meteo (open-meteo.com).
 
 **Where it stands.** The part that runs on your server (the hub) and the app do everything described below that is not marked as planned, and their tests pass, with simulated services in the place of the AI and everything you can connect. The app opens in your phone's browser. So far Beeko is tested only on Linux. Nobody has tried it on a rented VPS or with a real phone. The apps for Android and iPhone come later.
 
@@ -93,7 +115,7 @@ Claude Duet has more apps ready to connect and can buy things for you. OpenClaw 
 - **Beeko's own voice:** on a server with two cores or more, the answers can be read in a voice that is made there. You choose it in Settings, and your server downloads about 140 MB. No voice service gets the text. On any other server the voice of your phone speaks.
 - **Connections, schedules, memory, skills, phones and settings** each have a page. What you change on one phone shows on the others, and most things can be undone.
 - **Offline:** when your server cannot be reached, the app says so, keeps what you write and sends it later.
-- **Try the demo** on the first screen opens a made-up server. It asks no AI service, and nothing you write there leaves the phone.
+- **Try the demo** on the welcome screen opens a made-up server. It asks no AI service, and nothing you write there leaves the phone.
 
 A browser gives a page the microphone and the camera only over HTTPS. Beeko has HTTPS behind your own domain or with Tailscale Serve. Without it, in a local network or a plain VPN, you cannot dictate in the browser or scan the QR code inside the app.
 Ringing while the app is closed needs HTTPS too. On an iPhone, add the page to the home screen first. The app for Android comes later. It is made to ring without HTTPS, but it needs a service that wakes apps: Google's, which most phones have, or an app such as [ntfy](https://ntfy.sh). Not tried on a phone yet.
@@ -175,8 +197,8 @@ location / {
 
 1. Print a pairing code with `sudo beeko pair`. With Docker: `docker compose exec beeko beeko pair`. On a PC, press Enter in the terminal where Beeko runs.
 2. Scan the QR code with your phone's camera. The app opens in the browser, so there is nothing to install.
-3. Choose your AI: DeepSeek, an AI on your own server, or another service. DeepSeek keys come from [platform.deepseek.com](https://platform.deepseek.com/api_keys).
-4. Write what you need.
+3. That is all. The first screen shows how your server is, and you can add your websites.
+4. To talk to Beeko, choose an AI in Settings: DeepSeek, an AI on your own server, or another service. DeepSeek keys come from [platform.deepseek.com](https://platform.deepseek.com/api_keys). Then write what you need.
 
 **An AI on your own server:** choose "Self-hosted" and enter the name of a model you have downloaded with [Ollama](https://ollama.com). It costs nothing and needs no key, but the server needs about 16 GB of memory. Some small models can only talk and cannot do jobs. Beeko notices this, and Settings then says so. Without a graphics card, turn off "Think longer" in Settings: a small model can otherwise think for minutes before it does anything. We tried it on a server with four cores, 15 GB of memory and no graphics card: `qwen3.5:9b` did whole jobs there, each in a few minutes. Smaller models often took the wrong tool or a wrong number, so read what they say with care.
 

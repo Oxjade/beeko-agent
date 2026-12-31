@@ -108,7 +108,7 @@ export function handshake(app, { link = '', cubes } = {}) {
     } else { seen.tune(0.4).to = 0; orb.scatter(0); await wait(300); }
     const step = await voice, enter = () => app.enter();
     if (gone) return;
-    if (step) step.welcomeVoice(app, enter); else enter();
+    if (step && app.prefs.get('all')) step.welcomeVoice(app, enter); else enter(); // The voice can wait. It is in Settings.
   }
   function failed(error) {
     since = null;

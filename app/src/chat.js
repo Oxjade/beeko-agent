@@ -120,11 +120,13 @@ export function chat(app) {
 
   // ---- Nothing yet ----
   function blank(state, all) {
-    const text = all.length ? '' : state.loaded ? 'Nothing here yet. Tell me what you need done.' : '';
+    const mute = state.loaded && !state.settings?.ready && !app.demo; // Without an AI there is nobody to talk to. Everything on the first screen works without one.
+    const text = all.length ? '' : mute ? 'What breaks and what works again stands here too. To talk to me as well, choose the AI I should think with.' : state.loaded ? 'Nothing here yet. Tell me what you need done.' : '';
+    field.hidden = Boolean(mute);
     nothing.hidden = !text;
     if (!text || nothing.dataset.text === text) return;
     nothing.dataset.text = text;
-    nothing.replaceChildren(el('p', {}, text), state.loaded ? button('What can you do?', () => talk.say('What can you do?'), 'small') : '');
+    nothing.replaceChildren(el('p', {}, text), mute ? button('Choose an AI', () => app.go('ai'), 'small') : state.loaded ? button('What can you do?', () => talk.say('What can you do?'), 'small') : '');
   }
 
   // ---- Older ones above, newer ones below ----
