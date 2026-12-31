@@ -1,0 +1,9 @@
+.git
+.env
+node_modules
+**/node_modules
+app/dist
+app/test
+hub/test
+site
+*.md

@@ -1,0 +1,5 @@
+/* Connections: what waits for the person, and what a tool says about itself */
+.app .leaf .hit small.needs { color: color-mix(in srgb, var(--apricot) 55%, var(--text)); }
+.app .leaf .soft a { color: var(--text); text-underline-offset: 3px; overflow-wrap: anywhere; }
+.leaf .inside.about-tool p { white-space: pre-line; overflow-wrap: anywhere; } .leaf .inside.about-tool small { color: var(--soft); } .leaf .about-tool .asked { display: grid; gap: 10px; } .leaf .about-tool .asked p small { display: block; }
+.leaf .tools .hit small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; } .leaf .tools .opened .hit small { display: block; }

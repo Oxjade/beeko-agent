@@ -1,0 +1,9 @@
+/* The closed door (lock.js). Everything behind it is hidden at once, also before the door itself has arrived. */
+.app.closed:not(:has(.door)) .place, .app.closed .place:has(~ .place > .door), .app.closed > :not(.column, .side, .light), .app.closed > .column > :not(.place) { visibility: hidden !important; }
+.app.closed .place:has(> .door) ~ .place:not(:has(> .door, > .welcome, > .over > .sure)) { visibility: hidden !important; } /* And whatever comes over it by mistake. */
+.app .place:has(> .door) { z-index: 30; } .app .place:has(> .door) ~ .place { z-index: 31; } /* Over a card, and only what the door itself asks lies over it. */
+.app.closed .door .bar .round { visibility: hidden; }
+.app .door .greet { padding-bottom: 30px; } .app .door .greet p { overflow-wrap: anywhere; }
+.app .door-ways { display: grid; gap: 14px; padding: 0 var(--side); } .app .door-ways .card-problem { text-align: center; text-wrap: balance; } .app .door-ways [hidden] { display: none; } .app .door-ways .plain { margin: 0; }
+.wide-screen .door .orb { flex: 0 0 0; min-height: 0; margin-top: auto; } .wide-screen .door .door-ways { margin-bottom: auto; }
+.app :is(.door, .offer) .card-problem { color: color-mix(in srgb, var(--rose) 55%, var(--text)); line-height: 1.4; } .app :is(.door, .offer) .card-problem:empty { display: none; }

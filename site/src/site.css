@@ -1,0 +1,141 @@
+{{tokens}}
+@font-face { font-family: Geist; font-weight: 100 900; font-display: swap; src: url(fonts/geist.woff2) format("woff2"); }
+@font-face { font-family: "Geist Mono"; font-weight: 100 900; font-display: swap; src: url(fonts/geist-mono.woff2) format("woff2"); }
+/* Arial in the shape of Geist, so nothing moves when the real font arrives. */
+@font-face { font-family: "Near Geist"; font-weight: 400; src: local("Arial"), local("ArialMT"), local("Liberation Sans"); size-adjust: 102.4%; ascent-override: 98.1%; descent-override: 28.8%; line-gap-override: 0%; }
+@font-face { font-family: "Near Geist"; font-weight: 500 600; src: local("Arial"), local("ArialMT"), local("Liberation Sans"); size-adjust: 104.6%; ascent-override: 96.1%; descent-override: 28.2%; line-gap-override: 0%; }
+:root { color-scheme: dark; --edge: clamp(1.25rem, 4vw, 3.5rem); --font: Geist, "Near Geist", system-ui, sans-serif; }
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 6rem; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--black); }
+.glides { scroll-behavior: smooth; } a, button, summary { -webkit-tap-highlight-color: transparent; }
+body { margin: 0; background: var(--black); color: var(--text); font: 400 1.125rem/1.5 var(--font); overflow-x: clip; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, dl, dd, ol, ul { margin: 0; padding: 0; } ol, ul { list-style: none; }
+h1, h2 { font-weight: 500; letter-spacing: -.045em; line-height: .98; }
+h1 { font-size: clamp(2.75rem, 6.9vw, 7.5rem); } h2 { font-size: clamp(2.5rem, 5.6vw, 5.5rem); } h3 { font-size: 1.25rem; font-weight: 500; letter-spacing: -.015em; }
+h1 > span, h2 > span { display: block; overflow: clip; overflow-clip-margin: .02em; padding-bottom: .12em; margin-bottom: -.12em; }
+p { color: var(--soft); max-width: 34rem; text-wrap: pretty; }
+a { color: var(--text); text-underline-offset: .22em; } p a { white-space: nowrap; }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; border-radius: 8px; }
+.skip { position: fixed; left: -99rem; z-index: 9; } .skip:focus { left: 1rem; top: 1rem; background: var(--text); color: var(--black); padding: .75rem 1rem; }
+
+/* Headlines rise line by line. The first one does not wait for the script; the others are out of sight until it is ready, or for four seconds. */
+.rise { display: block; will-change: transform; }
+.hero .rise { animation: rise .9s cubic-bezier(.165, .84, .44, 1) backwards; } .hero span:nth-child(2) > .rise { animation-delay: .14s; }
+.hero .aside { animation: come .7s .75s ease-out backwards; }
+.js:not(.started) :is(h2 > span, .story > *, .talk > *, .thinks > *, .app > *, .hands > *) { visibility: hidden; animation: show 0s 4s forwards; }
+@keyframes rise { from { transform: translateY(108%); } } @keyframes come { from { opacity: 0; } } @keyframes show { to { visibility: visible; } }
+
+/* The world of light behind the page. */
+.world, .world > * { position: fixed; inset: 0; width: 100%; height: 100lvh; } .world { z-index: 0; pointer-events: none; } main { position: relative; z-index: 1; }
+#shade { background: linear-gradient(90deg, #1a0d72d9, #1a0d7299 38%, #0000 66%); opacity: 0; }
+/* site.js puts Beeko between the bar and the first words, and moves it aside from a long headline. */
+#orb-slot { inset: var(--orb-top) calc(-10vw - var(--aside, 0px)) auto auto; width: 68vw; height: var(--orb-high); transform-origin: 50% 14%; } #orb-slot[data-at=end] { inset: 0; width: 100%; height: min(67svh, var(--end, 67svh)); }
+.no-webgl .story { height: 420vh; } .no-webgl .hero { margin-bottom: 0; } .no-webgl :is(#orb-slot, .phone .orb) { background: radial-gradient(circle closest-side, #0000 45%, #000 62%), url(icon.svg) center / auto min(72%, 71vw) no-repeat; }
+
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 min(1.7rem, 7vw); border: 0; border-radius: 99px; background: var(--text); color: var(--black); font: 500 1.0625rem/1 var(--font); text-decoration: none; white-space: nowrap; cursor: pointer; transition: transform .35s cubic-bezier(.2, 1.6, .4, 1), background .2s, color .2s; }
+.button:hover { background: #fff; } .button:active { transform: scale(.955); } .button.small { min-height: 44px; padding: 0 min(1.2rem, 6vw); font-size: min(1rem, 5vw); }
+.button.quiet { background: #ffffff14; color: var(--text); } .button.quiet:hover { background: #ffffff24; }
+
+/* A pinned scene stands still while its section scrolls by. Links stop where the show can begin, not just before the pin. */
+.pin { position: sticky; top: 0; height: 100svh; overflow: clip visible; }
+.talk, .hands { scroll-margin-top: -6rem; } .thinks { scroll-margin-top: calc(-6rem - 50svh); } .story { scroll-margin-top: calc(-6rem - 100svh); }
+
+.hero { min-height: 100svh; display: grid; grid-template-columns: max-content minmax(16rem, 25.5rem); justify-content: space-between; align-items: end; gap: 2rem 3rem; padding: 7rem var(--edge) clamp(1.75rem, 4vw, 3.25rem); margin-bottom: 20vh; }
+.hero p, .ways p { text-wrap: balance; } .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.4rem; }
+
+.story { position: relative; height: 780vh; } .stop { position: absolute; top: calc((100% - 100svh) * var(--at) / 3); scroll-margin-top: -6rem; } #your-server { --at: .46; } #your-network { --at: 1.46; } #your-home { --at: 2.46; }
+.story h2 { font-size: clamp(2.5rem, 4.9vw, 5rem); } .story h2 > span { white-space: nowrap; }
+.story article { position: absolute; left: var(--edge); bottom: clamp(3rem, 12vh, 8rem); max-width: 52rem; opacity: 0; pointer-events: none; } .story article.on { opacity: 1; pointer-events: auto; } .story article[data-chapter=globe] { left: auto; right: var(--edge); width: min(46rem, 48vw); }
+.story article p { margin-top: 1.3rem; max-width: min(34rem, 40vw); } .live { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem 1.1rem; margin-top: 1.7rem; min-height: 48px; } .live output { font-weight: 500; }
+.note { position: absolute; left: var(--edge); bottom: 1.4rem; font-size: 1rem; opacity: 0; } .note a, .hint a { color: inherit; } .note:focus-within { opacity: 1 !important; }
+
+/* site.js fades the top of this scene while it leaves, just under the bar. The clear border below keeps the phone's shadow inside the mask. */
+.talk { height: 270vh; } .talk .pin { height: calc(100svh + 6rem); margin-bottom: -6rem; border-bottom: 6rem solid #0000; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2rem 5vw; padding: 5.5rem calc(var(--edge) * 2.2) 2rem var(--edge); }
+.talk p:focus-within { opacity: 1 !important; } .talk p { color: var(--text); margin-top: 1.4rem; max-width: 27rem; } .talk .hint { font-size: 1rem; } .turns { display: grid; } .turns > * { grid-area: 1 / 1; transition: opacity .35s, visibility .35s; } .turns:not(.over) > :last-child, .turns.over > :first-child { opacity: 0; visibility: hidden; } #phone { width: min(400px, 88vw, 37.5svh); }
+
+.thinks { height: 260vh; } .thinks .pin { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 400px); grid-template-rows: 1fr auto; gap: 2rem 4vw; padding: 7rem var(--edge) clamp(2rem, 5vh, 4rem); }
+.thinks #card { grid-area: 1 / 2 / 2 / 3; align-self: center; }
+.ways { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; } .ways i { display: block; width: 44px; height: 44px; margin-bottom: 1rem; } .ways p { margin-top: .3rem; font-size: 1rem; }
+/* A soft shade that travels with the small words, so they stay readable over the picture. */
+.ways, .dots { position: relative; isolation: isolate; } .ways::before, .dots::before { content: ""; position: absolute; z-index: -1; inset: -4rem -50vw -7rem; background: linear-gradient(#0000, #000000d9 32%, #000000d9 58%, #0000); }
+
+.app { padding: 16vh var(--edge) 4vh; position: relative; overflow-x: clip; } .app > .pin { position: static; height: auto; overflow: visible; }
+.app .words { display: grid; justify-items: center; text-align: center; gap: 1.4rem; } .app .words p { text-wrap: balance; } .try { position: relative; isolation: isolate; display: grid; justify-items: center; gap: .8rem; width: fit-content; margin: 0 auto; padding: 2.5rem 0 1rem; text-align: center; } .try p { text-wrap: balance; }
+/* Keeps the hands of the next scene out of these words. */
+.try::before { content: ""; position: absolute; z-index: -1; inset: -1rem -5rem -3rem; background: radial-gradient(closest-side, #000 62%, #0000); }
+/* --k is the size of the phones, which site.js sets, and --h the height of their screens before that. */
+.phones-row { --k: .84; --h: 844px; position: relative; display: flex; justify-content: center; align-items: center; gap: clamp(1rem, 3.4vw, 3.5rem); margin-top: 9vh; padding-bottom: 6vh; }
+.phones-row > canvas { position: absolute; top: 0; left: calc(var(--edge) * -1); width: calc(100% + 2 * var(--edge)); height: 100%; pointer-events: none; }
+.phone { --s: var(--k); flex: none; position: relative; width: calc(390px * var(--s)); height: calc(var(--h) * var(--s)); border-radius: calc(56px * var(--s)); box-shadow: 0 0 0 calc(10.7px * var(--s)) #000, 0 40px 90px -30px #8b3dff4d; background: #000; }
+.phone::before { content: ""; position: absolute; inset: calc(-10px * var(--s)); border-radius: calc(66px * var(--s)); background: var(--metal); }
+.phone.left, .phone.right { --s: calc(var(--k) * .905); margin-top: 7rem; }
+.phone .beeko { --top: 58px; --bottom: 30px; width: 390px; height: var(--h); border-radius: 56px; box-shadow: 0 0 0 7.4px #000; transform: scale(var(--s)); transform-origin: 0 0; user-select: none; }
+.phone.asking .orb { margin-bottom: 44px; } .phone.asking .screen { opacity: 1; }
+
+.hands { height: 280vh; } .hands .pin { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 7.5rem var(--edge) 2rem; gap: 1.3rem; } .hands h2 { font-size: clamp(2.5rem, 5vw, 5rem); display: flex; flex-wrap: wrap; justify-content: center; column-gap: .24em; } .hands .pin > p { max-width: 29rem; text-wrap: balance; }
+#connect { display: grid; width: 15rem; max-width: 100%; height: 54px; padding: 0; } #connect > * { grid-area: 1 / 1; place-self: center; transition: opacity .16s .08s, visibility .24s; } #connect:focus-visible { opacity: 1 !important; }
+#connect > .bk-loader { animation: come .18s .08s backwards; } #connect.busy { background: #17151c; color: var(--text); } #connect.busy > :first-child, #connect:not(.busy) > .bk-loader { opacity: 0; visibility: hidden; transition-delay: 0s; }
+.dots { margin-top: auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; width: min(60rem, 100%); font-size: 1rem; color: var(--soft); } .dots i { color: var(--text); display: grid; place-items: center; height: 44px; margin-bottom: .7rem; }
+
+.end { position: relative; isolation: isolate; overflow: clip; min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: end; text-align: center; padding: 0 var(--edge) 2rem; gap: 1.6rem; } .end::before { content: ""; position: absolute; z-index: -1; inset: auto -20% 0; height: 58svh; background: radial-gradient(58% 100% at 50% 118%, var(--apricot) 0, var(--rose) 24%, var(--violet) 46%, #2a158f 66%, #0000 100%); }
+.end .actions { justify-content: center; margin: 0; }
+.end h2 { font-size: clamp(3rem, 7vw, 7.5rem); display: flex; flex-wrap: wrap; justify-content: center; column-gap: .24em; }
+footer { width: 100%; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 2rem; margin-top: 3.5vh; color: var(--text); }
+
+/* Phones and tablets held upright: one thing under the other. site.js uses the same rule. */
+@media (max-width: 40em), (max-width: 56.25em) and (orientation: portrait) {
+  /* Each of its two sentences fits on one line. */
+  h1 { font-size: min((100vw - 2 * var(--edge)) / 8.4, 5rem); } h2, .hands h2 { font-size: min(.6rem + 7.55vw, 4.5rem); } .story h2 { font-size: min(.4rem + 6.65vw, 4rem, 8.7vw); } .end h2 { font-size: min(1rem + 8.2vw, 4.5rem); } footer { justify-content: center; text-align: center; }
+  .more { display: none; }
+  #orb-slot { inset: var(--orb-top) 0 auto; width: 100%; } #orb-slot[data-at=end] { height: min(60svh, var(--end, 60svh)); } #hands-slot { top: 5svh; }
+  #shade { background: linear-gradient(#1a0d72e6, #1a0d7299 34%, #0000 52%); }
+  .hero { grid-template-columns: 1fr; align-content: end; }
+  .story { height: 640vh; } .story article, .story article[data-chapter=globe] { left: var(--edge); right: var(--edge); width: auto; bottom: 4.5rem; } .story article p { max-width: 34rem; }
+  .talk .pin { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 1.2rem; padding: 100px var(--edge) 1rem; justify-items: center; align-items: start; } .talk .words { justify-self: start; } .talk p { margin-top: .8rem; }
+  #phone { width: min(84vw, 360px); height: 100%; max-height: calc(min(84vw, 360px) * 2.1); }
+  .thinks .pin { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 1rem; padding: 100px var(--edge) 1.2rem; } .thinks .ways { grid-row: 3; } .thinks #card { grid-area: 4 / 1; justify-self: center; align-self: end; width: min(100%, 24rem); }
+  .ways { gap: .6rem; } .ways::before, .ways p { display: none; } .ways li { display: grid; justify-items: center; text-align: center; align-content: start; } .ways i { width: 34px; height: 34px; margin-bottom: .35rem; } .ways h3 { line-height: 1.2; letter-spacing: 0; }
+  /* The demo follows once the last phone lets go. */
+  .app { --try: 11rem; height: calc(330svh + var(--try)); padding: 14vh 0 var(--try); } .try { position: absolute; inset: auto var(--edge) 0; width: auto; height: var(--try); padding: 0; align-content: center; } .app .words { padding: 0 var(--edge); } .app > .pin { position: sticky; height: 100svh; overflow: clip; }
+  .phones-row { display: block; height: 100%; margin: 0; padding: 0; } .phones-row > canvas { left: 0; width: 100%; }
+  .phone, .phone.left, .phone.right { --s: var(--k); position: absolute; margin: 0; bottom: max(1.2rem, (100svh - 5rem - 844px * var(--k)) / 2); left: calc(50% - 195px * var(--k)); }
+  /* Large text stops growing where a scene has to fit the window. */
+  .story article, .hands .pin { font-size: min(1.125rem, 5.9vw); } .talk p { font-size: min(1.125rem, max(18px, 5.2vw)); } .talk .hint { font-size: min(1rem, max(16px, 4.6vw)); } .note { font-size: min(1rem, 5vw); } .ways h3, .dots { font-size: min(.8125rem, 3.9vw); } #connect { font-size: min(1.0625rem, 5.4vw); }
+  .hands .pin { padding-top: 100px; } .dots { gap: .5rem; line-height: 1.25; }
+  .short .hands .pin > p { display: none; } .short .hero { gap: 1.2rem; } .short #orb-slot[data-at=end] { inset: 3rem 0 auto; height: min(45svh, var(--end, 45svh)); } .short .hands .pin { padding-top: 98px; } .short .thinks .pin { gap: .6rem; padding-bottom: .8rem; }
+  .short .talk .pin { padding-top: 98px; gap: .8rem; } .short .talk h2 { font-size: min(.4rem + 6.65vw, 4rem); } .short .talk p { font-size: min(1rem, max(16px, 4.6vw)); line-height: 1.4; margin-top: .6rem; } .short .talk .hint { font-size: min(.875rem, max(14px, 4vw)); }
+  .short .story article { bottom: 3.4rem; } .short .story article p { margin-top: .7rem; font-size: min(1rem, 5vw); line-height: 1.4; } .short .live { margin-top: .8rem; } .short .note { bottom: .8rem; }
+}
+/* The result keeps a line of its own, so the headline above does not move when the sign beside it gets shorter. */
+@media (max-width: 40em), (max-height: 30em) { .live output { flex-basis: 100%; } }
+@media (max-width: 21em) { .live output { font-size: 1rem; } .story .tag { margin-left: .1rem; padding-inline: .5rem; } }
+@media (max-width: 520px) { .actions .button { flex: 1 1 auto; padding: 0 min(1.2rem, 5vw); } }
+@media (max-width: 359px) { .actions .button { padding: 0 .8rem; font-size: 1rem; } .hero .tiny { display: none; } .note { font-size: min(.875rem, 4.4vw); } .short .hero p { font-size: 1rem; } .short #orb-slot[data-at=end] { inset: 0 0 auto; height: min(38svh, var(--end, 38svh)); } .end { gap: 1.2rem; } footer { font-size: 1rem; } footer nav { gap: .5rem 1.1rem; } }
+
+/* A phone on its side: everything beside its words, and less of it. */
+@media (max-height: 30em) and (min-width: 40.06em) {
+  h1 { font-size: min(5.7vw, 13.5svh); } h2, .story h2, .hands h2 { font-size: min(5.2vw, 11.5svh); }
+  #orb-slot { inset: var(--orb-top) 0 auto auto; } #orb-slot[data-at=end] { height: min(52svh, var(--end, 52svh)); } #hands-slot { top: 6svh; }
+  .hero { padding-top: 4.6rem; column-gap: 2rem; grid-template-columns: max-content minmax(0, 22rem); } .hero p { font-size: 1rem; } .actions { flex-wrap: nowrap; margin-top: 1rem; } .actions .button { min-height: 48px; padding: 0 1rem; font-size: 1rem; }
+  .story article { bottom: 2.6rem; max-width: 50vw; } .story article p { margin-top: .6rem; font-size: 1rem; line-height: 1.4; max-width: 23rem; } .live { margin-top: .7rem; } .note { bottom: .7rem; font-size: .875rem; }
+  .talk .pin { padding: 84px calc(var(--edge) * 1.5) .8rem var(--edge); } #phone { width: min(38vw, 300px); height: 100%; } .talk p { font-size: 1.0625rem; margin-top: .8rem; } .talk .hint { font-size: .875rem; }
+  .thinks .pin { padding: 84px var(--edge) .8rem; gap: .8rem 4vw; grid-template-columns: minmax(0, 1fr) 300px; } .ways p { display: none; } .ways { gap: 1rem; } .ways li { display: flex; align-items: center; gap: .6rem; } .ways i { flex: none; width: 34px; height: 34px; margin: 0; } .ways h3 { font-size: .875rem; }
+  /* The app's phones get shorter, like the one that talks, so all three stand whole in the window. */
+  .phones-row { --h: max(620px, (100svh - 6.2rem) / var(--k)); } .phone.left, .phone.right { margin-top: 0; } .phone.asking :is(.greet, .chips, .composer) { display: none; } .phone.asking .orb { margin-bottom: 336px; } .phone.right .ribbon { height: 25%; margin-top: 0; } .phone.right .dawn { height: 54%; } .phone.right .talk { margin-bottom: 14px; }
+  .hands .pin { padding: 84px var(--edge) .8rem; gap: .7rem; } .hands .pin > p { display: none; } .dots { font-size: .8125rem; } .dots i { zoom: .65; }
+  .end { padding-bottom: .8rem; gap: .9rem; } .end h2 { font-size: min(5.6vw, 12svh); } footer { margin-top: 0; font-size: 1rem; }
+}
+/* A laptop with a low window: a smaller card and headline, so the four explanations stand whole in it. */
+@media (min-height: 30.01em) and (max-height: 45em) and (min-width: 56.31em), (min-height: 30.01em) and (max-height: 45em) and (min-width: 40.06em) and (orientation: landscape) {
+  .thinks .pin { padding: 6.4rem var(--edge) 1.6rem; gap: 1rem 4vw; } .thinks h2 { font-size: clamp(2.5rem, 4.6vw, 4.25rem); } .ways i { margin-bottom: .6rem; } .ways p { line-height: 1.4; }
+}
+/* A tablet on its side: the words about the house end before its lawn. */
+@media (min-height: 30.01em) and (min-width: 56.31em) and (max-width: 68.75em), (min-height: 30.01em) and (min-width: 40.06em) and (max-width: 56.25em) and (orientation: landscape) { .story article[data-chapter=house] p { max-width: 24rem; } }
+/* Very large text on a phone (site.js decides): nothing stands still, every scene grows with its words, and the pictures behind them rest. */
+.flat :is(.story, .talk, .thinks, .hands) { height: auto; } .flat .app { height: calc(460svh + var(--try)); } .flat :is(.story, .talk, .thinks, .hands) > .pin { position: static; height: auto; min-height: 100svh; }
+.flat .story > .pin { padding: 2rem var(--edge); display: grid; gap: 5rem; } .flat .story :is(article, .note) { position: static; } .flat .story :is(article, article > *, output, .note) { opacity: 1 !important; pointer-events: auto !important; } .flat .story .rise { transform: none !important; opacity: 1 !important; } .flat .story h2 > span { white-space: normal; }
+.flat h1 { font-size: max(2.05rem, min((100vw - 2 * var(--edge)) / 8.4, 5rem)); } .flat :is(.story article, .story article p, .talk p, .hands .pin) { font-size: 1.125rem; } .flat :is(.note, .talk .hint), .flat.short :is(.story article, .talk) p { font-size: 1rem; } .flat .story h2 { font-size: min(.4rem + 6.65vw, 4rem); } .flat .story h2 > span { opacity: 1 !important; }
+.flat .stop { scroll-margin-top: 0; } .flat .thinks { scroll-margin-top: -6rem; } .flat .talk .pin { grid-template-rows: auto auto; gap: 2.5rem; padding-bottom: 3rem; } .flat #phone { height: calc(min(84vw, 360px) * 2.1); }
+.flat .ways { grid-template-columns: 1fr; gap: 1.2rem; } .flat .ways li { display: flex; align-items: center; gap: 1rem; text-align: left; opacity: 1 !important; } .flat .ways i { margin: 0; } .flat .ways h3 { font-size: 1.125rem; } .flat .thinks .pin { row-gap: 2.5rem; grid-template-rows: auto; }
+.flat .hands .pin > p { display: block; } .flat .dots { grid-template-columns: 1fr; gap: 1rem; margin-top: 2rem; font-size: 1rem; } .flat .dots li { display: flex; align-items: center; gap: 1rem; } .flat .dots i { margin: 0; } .large .hero { margin-bottom: 0; } .large .asked { padding-bottom: 4rem; } .large .end { min-height: 0; padding-top: 7rem; } .large .end h2 { font-size: min(1rem + 8.2vw, 12.3vw); }
+@media (prefers-reduced-motion: reduce) { .glides { scroll-behavior: auto; } .button, .hero .rise, .hero .aside, .turns > * { transition: none; animation: none; } }

@@ -1,0 +1,129 @@
+/* Everything inside a phone is measured in --u, a 390th of the screen's width, so it keeps its proportions. */
+.bk-panel, .bk-working { --u: 1px; }
+.bk-panel, .bk-phone { font-family: Geist, system-ui, sans-serif; color: var(--text); -webkit-font-smoothing: antialiased; }
+.bk-panel button, .bk-phone button { font: inherit; color: inherit; border: 0; padding: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+
+/* The small character */
+.bk-buddy { position: relative; display: inline-block; flex: none; width: var(--size); height: var(--size); }
+.bk-buddy svg { position: relative; display: block; width: 100%; height: 100%; overflow: visible; }
+.bk-buddy i { position: absolute; inset: -45%; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--violet) 70%, var(--rose)), transparent); opacity: .3; }
+.bk-buddy-eye { fill: #fff; }
+
+/* The voice line */
+.bk-line { display: block; width: 100%; height: 32px; }
+
+/* The panel */
+.bk-panel { position: absolute; top: 0; left: 50%; width: 0; height: 0; }
+.bk-panel-skin, .bk-panel-shade, .bk-panel-body, .bk-panel-light, .bk-island { position: absolute; top: 0; left: 0; }
+.bk-panel-skin, .bk-panel-shade, .bk-panel-body, .bk-island { z-index: 5; }
+.bk-panel-light { z-index: 0; }
+.bk-panel-skin { left: calc(var(--u)*-150); width: calc(var(--u)*300); height: calc(var(--u)*280); overflow: visible; pointer-events: none; }
+.bk-panel-skin linearGradient + linearGradient stop { stop-color: color-mix(in srgb, var(--line), #fff 12%); }
+.bk-panel-skin linearGradient + linearGradient stop + stop { stop-color: var(--line); }
+/* The shadow is painted once and only faded and scaled, so the falling drop costs no blur. */
+.bk-panel-shade { width: calc(var(--u)*262); height: calc(var(--u)*142); border-radius: calc(var(--u)*30); transform-origin: 50% 0; opacity: 0; pointer-events: none; will-change: transform, opacity;
+  box-shadow: 0 calc(var(--u)*18) calc(var(--u)*40) calc(var(--u)*-6) rgb(0 0 0 / .9), 0 calc(var(--u)*4) calc(var(--u)*10) rgb(0 0 0 / .5); }
+.bk-panel-body { width: calc(var(--u)*262); transform: translate(-50%, 0); transform-origin: 50% 0; height: calc(var(--u)*200); padding: calc(var(--u)*11); pointer-events: none; }
+.bk-panel-body > * { pointer-events: auto; }
+.bk-panel-light { width: calc(var(--u)*520); height: calc(var(--u)*420); margin-top: calc(var(--u)*-140); opacity: 0; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--violet) 78%, transparent), color-mix(in srgb, var(--violet) 52%, transparent) 38%, color-mix(in srgb, var(--indigo) 30%, transparent) 62%, color-mix(in srgb, var(--indigo) 9%, transparent) 82%, transparent); }
+.bk-shut .bk-panel-skin, .bk-shut .bk-panel-shade, .bk-shut .bk-panel-body, .bk-shut .bk-panel-light { visibility: hidden; }
+.bk-island { width: calc(var(--u)*122); height: calc(var(--u)*35); border-radius: 99px; background: #000; transform: translateX(-50%); }
+.bk-island i { position: absolute; right: calc(var(--u)*11); top: calc(var(--u)*11.5); width: calc(var(--u)*12); height: calc(var(--u)*12); border-radius: 50%; background: radial-gradient(circle at 42% 38%, color-mix(in srgb, var(--indigo) 55%, #000) 0 18%, #07060c 46%, #0d0b14 60%, #050409); }
+
+.bk-panel-pill { display: flex; align-items: center; gap: calc(var(--u)*11); height: calc(var(--u)*58); padding: 0 calc(var(--u)*17) 0 calc(var(--u)*11); border-radius: calc(var(--u)*21); background: rgb(0 0 0 / .46); box-shadow: inset 0 1px 2px rgb(0 0 0 / .5); }
+.bk-panel-pill .bk-buddy { --size: calc(var(--u)*39) !important; }
+.bk-panel-pill .bk-line { flex: 1; min-width: 0; height: calc(var(--u)*32); }
+.bk-panel-who { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.bk-panel-keys { display: flex; justify-content: space-between; padding: calc(var(--u)*12) calc(var(--u)*8) 0; }
+.bk-key { position: relative; display: grid; place-items: center; width: calc(var(--u)*46); height: calc(var(--u)*46); border-radius: 50%; }
+.bk-key::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--raised); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line) 60%, transparent); transition: background .22s, scale .3s cubic-bezier(.3, 1.7, .5, 1); }
+.bk-key::after { content: ''; position: absolute; inset: min(0px, calc((calc(var(--u)*46) - 44px) / 2)); }
+.bk-key svg { position: relative; width: calc(var(--u)*21); height: calc(var(--u)*21); color: var(--soft); transition: color .22s, scale .3s cubic-bezier(.3, 1.7, .5, 1); }
+.bk-key:active::before, .bk-key:active svg { scale: .9; }
+.bk-key[aria-pressed=true]::before, .bk-key[aria-expanded=true]::before { background: var(--line); }
+.bk-key[aria-pressed=true] svg, .bk-key[aria-expanded=true] svg { color: var(--text); }
+.bk-key[data-key=mute][aria-pressed=true]::before { background: var(--text); }
+.bk-key[data-key=mute][aria-pressed=true] svg { color: #000; }
+.bk-key.bk-key-end::before { background: var(--stop); box-shadow: none; }
+.bk-key.bk-key-end svg { color: #fff; }
+@media (hover: hover) { .bk-key:hover::before { background: color-mix(in srgb, var(--raised), var(--line) 50%); } .bk-key[aria-pressed=true]:hover::before, .bk-key[aria-expanded=true]:hover::before { background: color-mix(in srgb, var(--line), var(--text) 9%); } .bk-key[data-key=mute][aria-pressed=true]:hover::before { background: #fff; } .bk-key.bk-key-end:hover::before { background: color-mix(in srgb, var(--stop), #fff 12%); } }
+.bk-slash { stroke-dasharray: 22; stroke-dashoffset: 22; opacity: 0; transition: stroke-dashoffset .28s cubic-bezier(.3, .7, .2, 1), opacity .1s; }
+[data-key=mute][aria-pressed=true] .bk-slash, [data-key=captions][aria-pressed=false] .bk-slash { stroke-dashoffset: 0; opacity: 1; }
+.bk-dots { transition: opacity .2s; }
+[data-key=captions][aria-pressed=false] .bk-dots { opacity: 0; }
+.bk-panel-speed { display: flex; margin: calc(var(--u)*13) calc(var(--u)*4) 0; padding: 0; border: 0; min-width: 0; border-radius: calc(var(--u)*16); background: rgb(0 0 0 / .46); opacity: 0; }
+.bk-panel-speed legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.bk-panel-speed button { position: relative; flex: 1; height: calc(var(--u)*44); border-radius: calc(var(--u)*16); font-size: calc(var(--u)*14); font-weight: 500; color: var(--soft); transition: background .22s, color .22s; }
+.bk-panel-speed button::after { content: ''; position: absolute; inset: min(0px, calc((calc(var(--u)*44) - 44px) / 2)) 0; }
+.bk-panel-speed button[aria-pressed=true] { background: var(--raised); color: var(--text); }
+.bk-panel :focus-visible, .bk-phone :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+/* Beeko is working: a soft light passes through the letters, then rests */
+.bk-working { display: inline-flex; align-items: center; gap: .55em; font: 450 calc(var(--u)*15)/1.4 Geist, system-ui, sans-serif; letter-spacing: -.01em; }
+.bk-working-words { color: transparent; background: linear-gradient(90deg, var(--soft) 42%, #fff 48%, #fff 52%, var(--soft) 58%) 100% 0 / 320% 100%; -webkit-background-clip: text; background-clip: text; animation: bk-pass var(--pass, 1.8s infinite); }
+/* The lit band sits at 1.34 to 1.86 widths of the background and the words see one width, so it is fully outside at
+   86% and at 14%. */
+@keyframes bk-pass { 0% { background-position-x: 86%; animation-timing-function: cubic-bezier(.35, .1, .65, .9); } 88%, 100% { background-position-x: 14%; } }
+
+/* The phone. The website puts the same metal round the app's screens. */
+:root { --metal: linear-gradient(160deg, #8d8798, #3a3642 14%, #24212b 34%, #57515f 50%, #24212b 66%, #3a3642 84%, #7d7788); }
+.bk-phone { container-type: inline-size; isolation: isolate; width: 100%; max-width: 420px; }
+.bk-case { --u: calc(100cqw / 410); position: relative; padding: calc(var(--u)*10); border-radius: calc(var(--u)*66); background: #000;
+  box-shadow: 0 0 0 calc(var(--u)*.7) #000, 0 calc(var(--u)*50) calc(var(--u)*90) calc(var(--u)*-20) rgb(0 0 0 / .7), 0 calc(var(--u)*18) calc(var(--u)*36) calc(var(--u)*-8) rgb(0 0 0 / .5); }
+.bk-case::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: calc(var(--u)*2.6); background: var(--metal); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.bk-case::after { content: ''; position: absolute; z-index: -1; left: calc(var(--u)*-2.4); right: calc(var(--u)*-2.4); top: calc(var(--u)*168); height: calc(var(--u)*150);
+  background: linear-gradient(#4b4654, #2b2832) 0 0 / calc(var(--u)*4) 21% no-repeat, linear-gradient(#4b4654, #2b2832) 0 36% / calc(var(--u)*4) 40% no-repeat, linear-gradient(#4b4654, #2b2832) 0 100% / calc(var(--u)*4) 40% no-repeat, linear-gradient(#4b4654, #2b2832) 100% 60% / calc(var(--u)*4) 62% no-repeat; border-radius: calc(var(--u)*2); }
+.bk-screen { position: relative; aspect-ratio: 390 / 844; overflow: hidden; border-radius: calc(var(--u)*56); background: linear-gradient(color-mix(in srgb, var(--panel) 72%, #000), color-mix(in srgb, var(--panel) 44%, #000)); isolation: isolate; user-select: none; }
+.bk-screen .bk-panel { --u: inherit; top: calc(var(--u)*12); }
+.bk-screen .bk-working { --u: inherit; }
+
+.bk-status { position: absolute; z-index: 4; top: calc(var(--u)*18); left: calc(var(--u)*50); right: calc(var(--u)*30); height: calc(var(--u)*22); display: flex; justify-content: space-between; align-items: center; }
+.bk-status b { font-weight: 600; font-size: calc(var(--u)*17); letter-spacing: -.01em; }
+.bk-status span { display: flex; align-items: center; gap: calc(var(--u)*6); }
+.bk-status svg { height: calc(var(--u)*12.2); width: auto; fill: currentColor; display: block; }
+.bk-top { position: absolute; z-index: 3; top: calc(var(--u)*60); left: calc(var(--u)*14); right: calc(var(--u)*14); display: flex; justify-content: space-between; align-items: center; }
+.bk-title { text-align: center; line-height: 1.2; }
+.bk-title b { display: block; font-weight: 600; font-size: calc(var(--u)*17); letter-spacing: -.015em; }
+.bk-title small { display: block; font-size: calc(var(--u)*12.5); color: var(--soft); }
+.bk-round { flex: none; display: grid; place-items: center; width: calc(var(--u)*44); height: calc(var(--u)*44); border-radius: 50%; background: var(--panel); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line) 55%, transparent), inset 0 1px 0 rgb(255 255 255 / .05); }
+.bk-round svg { width: calc(var(--u)*21); height: calc(var(--u)*21); }
+
+.bk-chat { position: absolute; z-index: 1; inset: 0; padding: 0 calc(var(--u)*16) calc(var(--u)*97); mask: linear-gradient(transparent calc(var(--u)*102), #000 calc(var(--u)*172), #000 calc(100% - var(--u)*88), transparent calc(100% - var(--u)*66)); }
+.bk-chat-list { position: relative; height: 100%; transform-origin: 50% 100%; }
+.bk-veil { position: absolute; z-index: 1; inset: 0 0 auto; height: calc(var(--u)*330); opacity: 0; background: linear-gradient(color-mix(in srgb, var(--panel) 40%, #000 60%), transparent); mask: linear-gradient(#000 30%, transparent); pointer-events: none; }
+.bk-note { position: absolute; bottom: 0; left: 0; font-size: calc(var(--u)*16.5); line-height: calc(var(--u)*22); letter-spacing: -.012em; transform-origin: 0 100%; will-change: transform; }
+.bk-note-in { text-wrap: pretty; position: absolute; top: 0; left: 0; width: max-content; max-width: calc(var(--u)*296); padding: calc(var(--u)*10) calc(var(--u)*15); }
+.bk-note-you, .bk-note-beeko { border-radius: calc(var(--u)*21); overflow: hidden; }
+.bk-note-beeko { background: var(--raised); }
+.bk-note-you { left: auto; right: 0; transform-origin: 100% 100%; background: var(--text); color: #000; }
+.bk-note-you.bk-past { background: var(--line); color: var(--text); }
+.bk-note-day { left: 0; right: 0; }
+.bk-note-day .bk-note-in { position: relative; width: auto; max-width: none; text-align: center; font-size: calc(var(--u)*12.5); line-height: calc(var(--u)*18); color: var(--soft); padding: 0; }
+.bk-note-file .bk-note-in, .bk-note-work .bk-note-in { position: relative; padding: 0; }
+.bk-note-work .bk-note-in { padding: 0 calc(var(--u)*4) calc(var(--u)*4); }
+.bk-word { display: inline-block; opacity: 0; translate: 0 .28em; filter: blur(3px); transition: opacity .26s ease-out, translate .4s cubic-bezier(.2, .8, .2, 1), filter .26s ease-out; }
+.bk-word.bk-said { opacity: 1; translate: none; filter: none; }
+.bk-file { display: flex; align-items: center; gap: calc(var(--u)*13); width: calc(var(--u)*262); padding: calc(var(--u)*13) calc(var(--u)*15); border-radius: calc(var(--u)*21); background: var(--raised); }
+.bk-file svg { width: calc(var(--u)*29); flex: none; }
+.bk-file b { display: block; font-weight: 550; }
+.bk-file small { display: block; font-size: calc(var(--u)*14); line-height: calc(var(--u)*19); color: var(--soft); }
+
+.bk-bar { position: absolute; z-index: 2; left: calc(var(--u)*14); right: calc(var(--u)*14); bottom: calc(var(--u)*28); display: flex; align-items: center; gap: calc(var(--u)*10); }
+.bk-bar > .bk-round { width: calc(var(--u)*48); height: calc(var(--u)*48); }
+.bk-ask { flex: 1; display: flex; align-items: center; justify-content: space-between; height: calc(var(--u)*54); padding: 0 calc(var(--u)*6) 0 calc(var(--u)*20); border-radius: 99px; background: var(--panel); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line) 55%, transparent), inset 0 1px 0 rgb(255 255 255 / .05); font-size: calc(var(--u)*16.5); letter-spacing: -.012em; color: var(--soft); }
+.bk-wave { position: relative; width: calc(var(--u)*42); height: calc(var(--u)*42); border-radius: 50%; }
+.bk-wave::after { content: ''; position: absolute; inset: min(0px, calc((calc(var(--u)*42) - 44px) / 2)); }
+.bk-wave > span { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 50%; background: var(--text); color: #000; transition: background .35s, color .35s; }
+.bk-wave > span svg { width: calc(var(--u)*25); height: calc(var(--u)*25); }
+.bk-wave[aria-expanded=true] > span { background: var(--line); color: var(--text); }
+.bk-ring { position: absolute; inset: 0; border-radius: 50%; background: rgb(246 243 250 / .26); opacity: 0; pointer-events: none; }
+.bk-home { position: absolute; z-index: 2; left: 50%; bottom: calc(var(--u)*8); width: calc(var(--u)*136); height: calc(var(--u)*5); margin-left: calc(var(--u)*-68); border-radius: 9px; background: var(--text); opacity: .9; }
+
+/* Where there is little height the phone keeps its full width and gets shorter, so everything on it stays large. */
+.bk-phone.bk-fill, .bk-fill .bk-case { height: 100%; }
+.bk-fill .bk-case { box-sizing: border-box; }
+.bk-fill .bk-screen { aspect-ratio: auto; height: 100%; }
+
+.bk-grain-still { background: linear-gradient(120deg, var(--violet), color-mix(in srgb, var(--indigo), var(--violet)) 40%, var(--violet) 62%, var(--apricot) 82%, var(--violet)); }
+@media (prefers-reduced-motion: reduce) { .bk-working-words { animation: none; color: var(--text); background: none; } .bk-word { translate: none; filter: none; } }

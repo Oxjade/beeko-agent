@@ -1,0 +1,7 @@
+/* The brain at the top of the Memory page. Its canvas is a little larger than the room it takes, so the light can fade out. */
+.app .mind { position: relative; height: 220px; margin: 0 calc(-1 * var(--side)); touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; } .app .stuff:has(.mind) { isolation: isolate; } /* Blocks on their way fly behind the words. */
+.app .mind.held { cursor: grabbing; }
+.app .mind.none { display: none; }
+.app .mind canvas { position: absolute; z-index: -1; left: 0; top: -40px; width: 100%; height: 300px; pointer-events: none; -webkit-mask-image: linear-gradient(#0000, #000 12%, #000 88%, #0000); mask-image: linear-gradient(#0000, #000 12%, #000 88%, #0000); }
+/* A group without a line that fits the search has nothing to say */
+.app .leaf .group h2 { transition: opacity .25s, margin-bottom .3s; } .app .leaf .group.quiet h2 { opacity: 0; margin-bottom: -26px; }

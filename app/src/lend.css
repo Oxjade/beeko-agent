@@ -1,0 +1,6 @@
+/* What this phone lends. The box with the facts is only as high as they are: --tall, which cards.css reads, is the height of the window until a card says otherwise. */
+.app .asking .lend-facts { --tall: 48px; }
+/* The picture of the camera, and the photo before it goes. It is shown whole, because all of it is sent. */
+.app .asking .lend-picture { margin: 0; border-radius: 18px; background: var(--raised); overflow: hidden; line-height: 0; min-height: 180px; display: grid; place-items: center; }
+.app .asking .lend-picture :is(img, video) { width: 100%; max-height: min(46vh, 420px); object-fit: contain; }
+@media (max-height: 520px) { .app .asking .lend-picture { min-height: 0; } .app .asking .lend-picture :is(img, video) { max-height: 38vh; } }

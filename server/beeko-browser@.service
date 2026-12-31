@@ -1,0 +1,50 @@
+# One browser, with a user, a network and a folder of its own. A page that breaks out of it finds no key, no chat, no other program and no way out but the guard. Made by server/browser.sh.
+[Unit]
+Description=The browser of Beeko
+CollectMode=inactive-or-failed
+
+[Service]
+User=beeko-browser
+Group=beeko-browser
+StandardInput=socket
+StandardOutput=null
+StandardError=journal
+Environment=HOME=/var/lib/beeko-browser/profile LANG=C.UTF-8
+ExecStart=/bin/sh /opt/beeko/server/browser/start.sh @NODE@
+TimeoutStopSec=5
+UMask=0007
+
+# When memory runs out, a page ends before anything else on this server, and the rest of the browser goes on.
+MemoryMax=60%
+OOMScoreAdjust=500
+OOMPolicy=continue
+TasksMax=400
+
+ProtectSystem=strict
+ReadWritePaths=/var/lib/beeko-browser/profile /var/lib/beeko-browser/files
+ProtectHome=yes
+InaccessiblePaths=-/var/lib/beeko -/etc/beeko.env
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectProc=invisible
+# The browser builds its own sandbox out of these three, and with chroot.
+RestrictNamespaces=user pid net
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RemoveIPC=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+SystemCallArchitectures=native
+SystemCallFilter=@system-service chroot
+SystemCallFilter=~@keyring io_uring_setup io_uring_enter io_uring_register userfaultfd name_to_handle_at
+SystemCallErrorNumber=EPERM

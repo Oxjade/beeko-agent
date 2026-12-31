@@ -1,0 +1,51 @@
+/* A spoken conversation: the press of the wave button, the panel under the pill, and the full screen. */
+.app .voice-ring { position: absolute; z-index: -1; border-radius: 50%; background: color-mix(in srgb, var(--text) 27%, #0000); pointer-events: none; }
+.app .composer:has(.voice-ring) { isolation: isolate; } .app .speak[data-mode=wave]:active { transform: none; }
+
+/* The panel. --hang is where its own upper edge would be, so that it falls out of the lower edge of the pill. */
+.app .voice-layer { position: absolute; inset: 0; z-index: 20; overflow: clip; /* With hidden the browser could scroll it to a button, and then the panel stood beside its place. */ pointer-events: none; } .app .voice-layer.away { opacity: 0; transition: opacity .12s ease-out; }
+.app .voice-veil { position: absolute; inset: calc(var(--hang) + var(--unit, 1px) * 35) 0 auto; height: 430px; background: linear-gradient(var(--black) calc(var(--foot, 0px) + 14px), #000a calc(var(--foot, 0px) + 40px), #0000); opacity: 0; }
+.app .voice-layer .bk-panel { --u: var(--unit, 1px); top: var(--hang, 27px); isolation: isolate; } .app .voice-layer .bk-island { display: none; }
+ .app .voice-layer .bk-panel-skin linearGradient:first-of-type stop { stop-color: var(--panel) !important; }
+.app .voice-layer .bk-panel-body > * { position: relative; touch-action: none; } .app .voice-layer .bk-panel-body > .voice-hand { position: absolute; inset: 0 0 auto; height: calc(var(--u) * 142); border-radius: calc(var(--u) * 30); cursor: grab; } .app .voice-layer .bk-panel-body:has([aria-expanded=true]) > .voice-hand { height: calc(var(--u) * 200); } .app .voice-layer .bk-panel-speed { touch-action: manipulation; } .app .voice-layer .bk-panel-speed button { font-size: calc(var(--u) * 14 * var(--fit, 1)); }
+.app .voice-layer :is(.bk-panel-pill, .bk-key) { opacity: 0; } .app .voice-layer .bk-panel-pill { position: relative; } .app .voice-layer .bk-buddy { visibility: hidden; } .app .voice-layer.alone .bk-buddy { display: none; } .app .voice-layer.alone .bk-panel-pill { padding-left: calc(var(--u) * 17); }
+.app .voice-tap { position: absolute; inset: 0; border-radius: inherit; background: none; }
+.app .voice-layer .bk-panel-body > .voice-grip { position: absolute; left: 50%; top: calc(var(--u) * 125); width: 64px; height: 24px; margin-left: -32px; display: grid; place-items: center; background: none; } .app .voice-grip i { width: 30px; height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--soft) 45%, #0000); transition: width .3s cubic-bezier(.2, 1.7, .4, 1), background .2s; } .app .voice-grip:active i { width: 40px; background: var(--soft); }
+.app.talking .bar .who { min-width: 132px; justify-content: center; }
+
+.app .voice-layer .bk-panel-shade { filter: opacity(var(--edge, 1)); } .app .voice-layer .bk-panel-skin > path { stroke-opacity: var(--edge, 1); }
+
+/* The middle of Beeko: 41.5 from the left edge of the panel and 86 below the upper edge. */
+.app .voice-spot { position: absolute; left: calc(50% - var(--unit, 1px) * 112); top: calc(var(--hang) + var(--unit, 1px) * 64); width: calc(var(--unit, 1px) * 44); height: calc(var(--unit, 1px) * 44); }
+
+/* The words. Those that are not said yet are dimmer. */
+.app .voice-strip { position: absolute; top: 0; left: 50%; width: min(330px, 100% - 40px); display: grid; justify-items: center; gap: 8px; opacity: 0; pointer-events: auto; }
+.app .voice-words { max-width: 100%; padding: 9px 17px 10px; border-radius: 21px; background: var(--panel); box-shadow: 0 0 0 1px color-mix(in srgb, var(--line) 55%, #0000), 0 8px 26px #000a; font-size: 15px; line-height: 1.36; text-align: center; }
+.app :is(.voice-words, .caption) :is(.view, .line) { display: block; position: relative; } .app :is(.voice-words, .caption) .view { max-height: 5.44em; overflow: hidden; } .app :is(.voice-words, .caption) .line { text-wrap: pretty; } .app :is(.voice-words, .caption) .line span { opacity: .42; transition: opacity .3s; } .app :is(.voice-words, .caption) .line .on { opacity: 1; } @starting-style { .app :is(.voice-words, .caption) .line .on { opacity: 0; } }
+.app :is(.voice-words, .caption):is([data-is=resting], [data-is=lost], [data-is=asking]) { color: var(--soft); }
+.app :is(.voice-words, .caption) .line[data-of=hint] { color: var(--soft); } .app .caption { flex: none; transition: opacity .25s; } .app .caption .view { max-height: 6.25em; } .app .caption[data-is=thinking] { color: var(--soft); } .app .caption .line { transition: opacity .25s; } .app .caption.empty .line { opacity: 0; }
+
+.app :is(.voice-hint, .call-note) { color: var(--soft); font-size: 15px; line-height: 1.36; text-align: center; } .app :is(.voice-hint, .call-note):empty { display: none; } .app .voice-hint { padding: 5px 14px 6px; border-radius: 17px; background: var(--panel); box-shadow: 0 0 0 1px color-mix(in srgb, var(--line) 55%, #0000), 0 8px 26px #000a; } .app .voice-words.empty:has(+ .voice-hint:not(:empty)) { display: none; }
+
+/* The full screen */
+/* A note stands under the buttons at the top, because those at the bottom end the conversation. The bar of a waiting card is there too, so the note goes below it. */
+.app[data-place=call] .toasts:not(.high) { inset: calc(env(safe-area-inset-top, 0px) + 74px) 0 auto; animation: note-high .35s both; } .app.holding[data-place=call] .toasts:not(.high) { translate: 0 66px; }
+.app.wide-screen[data-place=call] .toasts:not(.high) { position: fixed; inset: calc(env(safe-area-inset-top, 0px) + 12px) 84px auto; padding: 0; translate: none; } /* The ribbon begins right under the buttons there. */
+.app .call { touch-action: none; } .app .call .bar { position: relative; z-index: 1; } .app .call .bar .glass { background: #ffffff14; box-shadow: none; color: var(--soft); } .app .call .bar .glass[aria-pressed=true] { color: var(--text); background: #ffffff2b; }
+.app .call .ribbon { flex: 0 1 30%; min-height: 90px; } .app .call .dawn { transform-origin: 50% 100%; will-change: transform; pointer-events: none; } .app .call > :not(.dawn, .voice-rim) { flex-shrink: 0; } .app .call > .ribbon { flex-shrink: 1; }
+.app .call-note { position: relative; z-index: 1; margin-top: 14px; font-size: 17px; color: var(--text); } .app .call .doing { position: relative; z-index: 1; display: grid; place-items: center; min-height: 40px; margin-top: 14px; } .app .call .doing .bk-sign { overflow: visible; } .app .call > .small { align-self: center; position: relative; z-index: 1; margin-top: 10px; }
+.app .voice-knob { position: absolute; inset: -14px; z-index: 1; border-radius: 50%; background: none; } .app .talk i { transition: scale .45s cubic-bezier(.2, 1.7, .4, 1), background .35s, filter .35s; } .app .voice-knob:active ~ i { scale: .92; } .app .talk [data-stops=true] path { fill: currentColor; } .app .talk b { transition: opacity .35s; } .app .call:not([data-is=listening]) .talk b { opacity: .28; } .app .call:not([data-is=listening]) .talk b + b { opacity: .12; }
+.app .call:is([data-is=resting], [data-is=lost]) .talk i { filter: saturate(.35) brightness(.8); } .app .call .controls .round { transition: transform .4s cubic-bezier(.2, 1.7, .4, 1), background .25s, color .25s; } .app .call .controls [data-off=true] { background: var(--text); color: var(--black); }
+.app .voice-rim { position: absolute; z-index: 2; pointer-events: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line) 80%, #0000); }
+
+/* Instead of the panel: a sentence and what to do */
+.app .voice-note { position: absolute; top: calc(var(--hang) + 11px); left: 50%; width: min(350px, 100% - 28px); display: grid; gap: 8px; padding: 22px 20px 16px; border-radius: 32px; background: var(--panel); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line) 60%, #0000), 0 22px 60px #000d; transform: translateX(-50%); transform-origin: 50% 0; opacity: 0; pointer-events: auto; max-height: calc(100% - var(--hang) - 30px); overflow-y: auto; }
+.app .voice-head { display: flex; align-items: center; gap: 12px; } .app .voice-head .spark { flex: none; width: 46px; height: 46px; } .app .voice-note h2 { font-size: 22px; font-weight: 500; line-height: 1.15; letter-spacing: -.03em; } .app .voice-note p { color: var(--soft); font-size: 15px; line-height: 1.42; text-wrap: pretty; } .app .voice-answers { display: grid; gap: 10px; margin-top: 10px; } .app .voice-answers .wide { width: 100%; height: auto; min-height: 52px; padding: 8px 18px; } .app .voice-answers .plain { width: 100%; margin: 0; }
+@media (max-height: 640px) { .app .call .ribbon { margin-top: 4%; } .app .call .talk { margin-bottom: 26px; } }
+
+/* On a wide screen the conversation has the whole window, not only the column. */
+.app.wide-screen:has(.call) .column { overflow: visible; } .wide-screen .place:has(> .call), .wide-screen:has(.call) .over > .veil { position: fixed; inset: 0; } .wide-screen .call .controls { width: min(100%, 520px); margin-inline: auto; } .wide-screen .call .caption { width: min(100%, 720px); margin-inline: auto; }
+.wide-screen .voice-note { width: min(392px, 100% - 28px); } /* The headline behind it is wider than the card of a phone. */
+/* A phone on its side: the time stands between the two buttons, the ribbon begins under them, and the ring keeps clear of the words. */
+@media (max-height: 520px) { .app .call > .bar { position: absolute; inset: calc(env(safe-area-inset-top, 0px) + var(--top, 12px)) 0 auto; } .app .call time { position: absolute; inset: calc(env(safe-area-inset-top, 0px) + var(--top, 12px) + 12px) 0 auto; pointer-events: none; } .app .call .ribbon { flex: 1 1 34%; min-height: 60px; margin-top: 52px; } .app .call .caption { padding-top: 8px; font-size: 20px; } .app .call .caption .view { max-height: 2.5em; } .app .call .doing { margin-top: 4px; } .app .call .controls { align-items: center; padding-bottom: 0; margin-top: 0; } .app .call .talk { width: 68px; height: 68px; margin: 40px 0 12px; } .app .call .controls > .round { margin-top: 28px; } .app .call .talk b { inset: -13px; } .app .call .talk b + b { inset: -27px; } .app .call .doing { min-height: 34px; } }
+

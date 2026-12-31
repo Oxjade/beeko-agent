@@ -1,0 +1,40 @@
+/* By itself: the sheets and the page of an order (pages/itself.js, pages/order.js), and what stands in the chat (chat-brief.js). */
+
+/* The sheets. They use the rows of the pages */
+.app .sheet.leaf .sheet-stack { display: grid; align-content: start; gap: 16px; overflow-y: auto; scroll-padding: 0; scrollbar-width: none; overscroll-behavior: contain; }
+.app .sheet.leaf .choice { padding: 4px 14px 4px 16px; } .app .sheet.leaf .choice .picks label { min-height: 52px; padding-inline: 0; }
+.app .sheet.leaf .row-line { min-height: 60px; } .app .sheet.leaf .row-line .hit { min-height: 60px; }
+
+/* One order: what stands on its card, each line under its name */
+.app .leaf .stands { margin: -14px 0 -6px; color: var(--soft); } .app .leaf .off .stands { color: color-mix(in srgb, var(--apricot) 55%, var(--text)); }
+.app .leaf .facts { display: grid; margin: 0; padding: 4px 16px; } .leaf .facts > div { display: grid; gap: 3px; padding: 13px 0; } .leaf .facts > div + div { box-shadow: inset 0 1px #ffffff0f; }
+.leaf .facts dt { font-size: 13px; line-height: 1.35; color: var(--soft); } .leaf .facts dd { margin: 0; line-height: 1.38; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; } .leaf .facts dd + dd { margin-top: 3px; }
+.leaf .row-line.bad small { color: color-mix(in srgb, var(--apricot) 55%, var(--text)); } .leaf .row-line:focus { outline: none; }
+.app .leaf .lacks { display: grid; gap: 12px; } .app .leaf .lacks .small { justify-self: start; }
+
+.app .leaf .again-about { color: var(--text); }
+
+/* The morning brief in the chat. Its words are as large as any others, and a long line takes the room it needs */
+.app .chat .brief { width: 100%; max-width: 440px; padding: 16px 0 8px; border-radius: 22px; background: var(--panel); } .app .chat .msg > .from + .brief { margin-top: 4px; }
+.app .chat .brief-day { padding: 0 16px 6px; font-size: 13px; line-height: 1.4; color: var(--soft); }
+.app .chat .brief ul { list-style: none; margin: 0; padding: 0; } .app .chat .brief li > * { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 52px; padding: 8px 14px 8px 16px; background: none; color: var(--text); text-align: start; font: inherit; line-height: 1.36; }
+.app .chat .brief li > button { transition: background .2s; } .app .chat .brief li > button:active { background: #ffffff0b; } @media (hover: hover) { .app .chat .brief li > button:hover { background: #ffffff07; } } .app .chat .brief li > button:focus-visible { outline-offset: -3px; border-radius: 16px; }
+.app .chat .brief .about { flex: none; align-self: start; display: grid; place-items: center; width: 34px; height: 34px; margin-top: 1px; border-radius: 11px; background: var(--raised); color: var(--text); }
+.app .chat .brief .warn .about { background: color-mix(in srgb, var(--apricot) 16%, #0e0d11); color: color-mix(in srgb, var(--apricot) 70%, var(--text)); } .app .chat .brief .fine { color: var(--ok); }
+.app .chat .brief li > .brief-day { display: block; min-height: 0; padding: 12px 16px 6px; font-size: 13px; line-height: 1.4; color: var(--soft); } .app .chat .brief .said-line { flex: 1; min-width: 0; overflow-wrap: anywhere; } .app .chat .brief .said-line small { display: block; margin-top: 2px; font-size: 14px; line-height: 1.4; color: var(--soft); } .app .chat .brief .go { flex: none; margin: 0; color: color-mix(in srgb, var(--soft) 60%, var(--line)); }
+.app .chat .brief .heard { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.app .chat .brief .brief-more { margin: 4px 0 8px 16px; min-height: 44px; padding: 5px 17px; font-size: 15px; }
+
+/* One mail or one appointment to read, see thing.js */
+.app .sheet .thing { max-height: min(56vh, 560px); } .app .sheet .thing > .rows { background: var(--panel); border-radius: 22px; } .app .sheet .thing-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45; user-select: text; -webkit-user-select: text; } .app .sheet .thing + .stack { justify-items: stretch; } .app .sheet .thing + .stack .small { justify-self: center; }
+/* The pages behind an answer (chat-sources.js): the rows of the brief, below one line */
+.app .chat .itself .did { margin-top: 4px; } .app .chat .itself:has(> div > .sources) { width: 100%; } .app .chat .sources { margin-top: 2px; padding: 6px 0; } .app .chat .sources[hidden] { display: none; } .app .chat .sources a { text-decoration: none; } .app .chat .sources b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-weight: 450; } .app .chat .sources small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.4; color: var(--soft); }
+.app .sheet .thing-says { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .app .sheet .thing-says[hidden] { display: none; } .app .sheet .thing + .stack .thing-says .small { width: 100%; min-height: 50px; padding: 6px 8px; justify-self: stretch; }
+
+/* Under a message that came by itself */
+.app .chat .by-itself { width: 100%; margin-top: 4px; } .app .chat .by-itself .asks { display: flex; flex-wrap: wrap; margin-left: -12px; } .app .chat .by-itself .quiet { min-height: 44px; padding: 5px 12px; background: none; color: var(--soft); font-size: 15px; } .app .chat .by-itself .quiet[aria-expanded=true] { color: var(--text); }
+.app .chat .by-itself .ways-in { gap: 8px; margin: 4px 0 2px; } .app .chat .by-itself .ways-in:only-child { margin-top: 10px; } .app .chat .by-itself .reason { padding: 2px 0 6px; font-size: 15px; line-height: 1.45; color: color-mix(in srgb, var(--text) 82%, var(--soft)); overflow-wrap: anywhere; } .app .chat .by-itself .stopped { margin-top: 2px; } .app .chat .by-itself :is(.reason, .stopped) { scroll-margin-bottom: 24px; }
+
+/* Very large letters: a row with a switch gives the room of its sign to its words */
+@media (max-width: 300px) { .app .leaf .row-line:has(.switch) .tile { display: none; } .app .leaf .slot:has(.switch):not(:first-child)::before { left: 16px; }
+  .app .leaf .row-line:has(.again-about) { flex-wrap: wrap; } .app .leaf .row-line:has(.again-about) .hit { flex: 1 1 100%; padding-bottom: 4px; } .app .leaf .row-line:has(.again-about) .end { margin: 0 0 12px 16px; } }

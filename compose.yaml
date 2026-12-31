@@ -1,0 +1,61 @@
+# Beeko with Docker. The settings go into a file called .env beside this one, for example:
+#   BEEKO_URL=https://beeko.example.com     your own domain, behind a reverse proxy with HTTPS
+#   BEEKO_ADDRESS=100.101.102.103           or a private network such as Tailscale, WireGuard or OpenVPN
+#   BEEKO_NAME=atlas                        what the phone calls this server
+# Then: docker compose up -d
+# To connect a phone: docker compose exec beeko beeko pair
+# With a browser: docker compose --profile browser up -d, and then "Install it" on the phone. The line COMPOSE_PROFILES=browser in .env keeps it with every later command.
+services:
+  beeko:
+    build: { context: ., dockerfile: server/Dockerfile }
+    restart: unless-stopped
+    init: true
+    environment:
+      BEEKO_URL: ${BEEKO_URL:-}
+      BEEKO_ADDRESS: ${BEEKO_ADDRESS:-}
+      BEEKO_NAME: ${BEEKO_NAME:-}
+      BEEKO_PORT: ${BEEKO_PORT:-4747}
+      BEEKO_PROXY: ${BEEKO_PROXY:-}
+      TZ: ${TZ:-Etc/UTC}
+    ports:
+      # Open only on 127.0.0.1 for a reverse proxy, or only on the address in the private network. Never without an address in front:
+      # Docker opens ports past the firewall of the server.
+      # Docker takes only an IP address here. If BEEKO_ADDRESS is a name, set BEEKO_BIND to the address behind it.
+      - "${BEEKO_BIND:-${BEEKO_ADDRESS:-127.0.0.1}}:${BEEKO_PORT:-4747}:${BEEKO_PORT:-4747}"
+    volumes:
+      - beeko-data:/data
+      - beeko-browser-program:/var/lib/beeko-browser/program
+      - beeko-browser-files:/var/lib/beeko-browser/files
+      - beeko-browser-line:/run/beeko-browser
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+  # A browser that only Beeko can ask, and that sees nothing of Beeko: no keys, no chats, no network. Its pages come through the guard in the container above.
+  browser:
+    profiles: [browser]
+    build: { context: ., dockerfile: server/browser/Dockerfile }
+    restart: unless-stopped
+    init: true
+    network_mode: none
+    volumes:
+      - beeko-browser-program:/var/lib/beeko-browser/program:ro
+      - beeko-browser-profile:/var/lib/beeko-browser/profile
+      - beeko-browser-files:/var/lib/beeko-browser/files
+      - beeko-browser-line:/run/beeko-browser
+    read_only: true
+    tmpfs: ["/tmp"]
+    shm_size: 512m
+    # When memory runs out, a page ends, and nothing else on the server.
+    mem_limit: ${BEEKO_BROWSER_MEMORY:-2g}
+    oom_score_adj: 500
+    pids_limit: 400
+    cap_drop: [ALL]
+    # Docker forbids what the browser needs for its own sandbox. This list allows that, and little more. Never run it without the list or with --no-sandbox.
+    security_opt: ["no-new-privileges:true", "seccomp:server/browser/seccomp.json"]
+volumes:
+  beeko-data:
+  beeko-browser-program:
+  beeko-browser-profile:
+  beeko-browser-files:
+  beeko-browser-line:

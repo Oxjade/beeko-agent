@@ -1,0 +1,66 @@
+/* The way in: welcome, connecting, the scanner, the handshake and choosing an AI. */
+
+/* A headline of silver whose words rise out of a mask */
+.app .headline { position: relative; display: grid; font-weight: 500; text-wrap: balance; }
+.app .headline .line { grid-area: 1 / 1; } .app .headline .word { display: inline-block; overflow: hidden; vertical-align: top; padding: .06em .05em .2em; margin: -.06em -.05em -.2em; }
+.app .headline .word > span { display: inline-block; animation: word-in .95s cubic-bezier(.16, 1, .3, 1) backwards; background: linear-gradient(180deg, #fff 22%, color-mix(in srgb, var(--text) 62%, var(--indigo)) 118%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .2em; margin-bottom: -.2em; }
+.app .headline .gone .word > span { animation: word-out .27s cubic-bezier(.45, 0, .9, .6) both; }
+@keyframes word-in { from { transform: translateY(112%) rotate(4deg); opacity: 0; } 30% { opacity: 1; } } @keyframes word-out { from { transform: none; } to { transform: translateY(-112%); opacity: 0; } }
+.app .welcome .later, .app .handshake .risen { animation: come-up 1s cubic-bezier(.16, 1, .3, 1) backwards; } @keyframes come-up { from { transform: translateY(18px); opacity: 0; } }
+
+.app :is(.welcome, .connect, .handshake) { overflow: hidden auto; scrollbar-width: none; } .app :is(.welcome, .connect, .handshake, .scan) > * { flex-shrink: 0; }
+.app :is(.welcome, .connect, .scan, .handshake) > .foot { display: grid; justify-items: center; gap: 12px; padding: 0 var(--side) 8px; }
+.app :is(.welcome, .handshake) h1.headline { font-size: 34px; line-height: 1.08; letter-spacing: -.035em; margin: 0; }
+.app .welcome .orb { flex: 1 0 200px; } .app .welcome .greet { padding-bottom: 34px; } .app .welcome .greet p { font-size: 19px; line-height: 1.35; margin-top: 12px; text-wrap: balance; }
+
+/* Connect */
+.app .connect .top .headline { padding: 18px var(--side) 0; }
+.app .connect .code-slot { flex: 1 1 0; min-height: 150px; }
+.app .connect .steps { margin: 0; padding: 0 var(--side); list-style: none; counter-reset: step; display: grid; gap: 13px; font-size: 19px; line-height: 1.3; }
+.app .connect .steps li { display: flex; align-items: center; gap: 14px; animation: come-up 1s cubic-bezier(.16, 1, .3, 1) backwards; } .app .connect .steps li:nth-child(1) { animation-delay: .34s; } .app .connect .steps li:nth-child(2) { animation-delay: .44s; } .app .connect .steps li:nth-child(3) { animation-delay: .54s; }
+.app .connect .steps li::before { counter-increment: step; content: counter(step); flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; font-weight: 500; background: radial-gradient(circle at 50% 0, var(--raised), var(--panel) 70%); color: var(--text); }
+.app .connect .note { padding: 16px var(--side) 22px calc(var(--side) + 48px); overflow-wrap: anywhere; } .app .connect .note :is(a, button) { display: inline; padding: 0; background: none; color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+
+/* The scanner */
+.app .scan video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; background: var(--black); }
+.app .scan .frame { position: absolute; inset: 0; width: 100%; height: 100%; } .app .scan .veil-of-scan { fill: var(--black); } .app .scan .frame path:not(.veil-of-scan) { fill: none; stroke: url(#scan-light); stroke-linecap: round; stroke-linejoin: round; }
+.app .scan .sharp-line { stroke-width: 4; } .app .scan .soft-line { stroke-width: 15; stroke-opacity: .22; }
+.app .scan > :is(.bar, .under, .foot) { position: relative; } .app .scan .under { position: absolute; left: 0; right: 0; top: var(--below, 62%); display: grid; justify-items: center; gap: 14px; padding: 0 34px; text-align: center; } .app .scan .under p { max-width: 21em; text-wrap: balance; }
+.app .scan .foot { margin-top: auto; } .app .scan .foot .plain { color: var(--text); width: auto; } .app .scan:not(.trouble) .foot .plain { background: #ffffff1f; padding: 8px 24px; margin: 0; }
+.app .scan.wrong .under p { color: color-mix(in srgb, var(--apricot) 55%, var(--text)); }
+.app .scan.trouble { overflow: hidden auto; scrollbar-width: none; } .app .scan.trouble .under { position: relative; top: 0; flex: 1 0 auto; align-content: center; gap: 12px; padding-bottom: 26px; grid-template-rows: minmax(130px, 1fr) auto auto; } .app .scan.trouble .orb { width: 100%; height: 100%; max-height: 300px; align-self: end; } .app .scan.trouble .under h2 { font-size: 34px; line-height: 1.08; letter-spacing: -.035em; } .app .scan.trouble .under p { color: var(--soft); } .app .scan.trouble .foot .plain { color: var(--soft); width: 100%; }
+
+.app :is(.scan, .connect) > * { transition: opacity .35s; } .app .connect.over > * { opacity: 0; } .app .scan.found > :is(.bar, .foot), .app .scan.found .bk-sign { opacity: 0; pointer-events: none; } .app .scan.over > .under { opacity: 0; }
+
+/* The handshake */
+.app .handshake .greet { position: relative; padding: 54px 26px 0; } .app .handshake .hand-note { display: grid; justify-items: center; gap: 12px; margin-top: 18px; min-height: 48px; } .app .handshake .hand-note p { max-width: 20em; text-wrap: balance; line-height: 1.35; }
+.app .handshake .line.long { font-size: min(1em, 7vw); } .app .handshake .line.long :is(.word, .word > span) { max-width: 100%; }
+.app .handshake h1.headline { min-height: 2.16em; align-items: end; justify-items: center; } .app .handshake .hands-slot { position: absolute; inset: 0 0 118px; } .app .handshake .air { flex: 1 1 200px; }
+.app .handshake .signs { display: flex; justify-content: center; gap: 22px; padding: 0 var(--side) 26px; height: 66px; } .app .handshake .signs > * { flex: none; } .app .handshake .signs .end-sign { width: 0; margin-left: -22px; transition: width .7s cubic-bezier(.2, 1, .3, 1), margin .7s cubic-bezier(.2, 1, .3, 1); } .app .handshake .signs.done .end-sign { width: 40px; margin-left: 0; } .app .handshake .signs > .bk-dot-icon { opacity: .3; animation: hand-sign 3s calc(var(--i) * .24s) infinite; transition: opacity .5s calc(var(--i) * .08s); } .app .handshake .signs.done > .bk-dot-icon { opacity: 1; animation: none; }
+@keyframes hand-sign { 0%, 45%, 100% { opacity: .3; } 18% { opacity: .85; } }
+.app .handshake.leaving > :is(.greet, .signs, .foot) { opacity: 0; transition: opacity .4s; } .app .handshake.failed .signs { display: none; }
+
+/* Choosing an AI */
+.app .ai { padding-top: 0; padding-bottom: 0; } .app .ai > .scroll { flex: 1; display: flex; flex-direction: column; padding: calc(env(safe-area-inset-top, 0px) + var(--top, 12px)) 0 calc(env(safe-area-inset-bottom, 0px) + var(--bottom, 16px)); }
+.app .ai .top { flex: 1 0 auto; display: flex; flex-direction: column; text-align: center; } .app .ai .orb { flex: 1 0 190px; margin-top: -40px; pointer-events: none; /* It reaches up behind the bar. */ transition: flex-basis .5s cubic-bezier(.2, 1, .3, 1); }
+.app .ai .headline { padding: 4px 30px 26px; }
+.app .ai .choices-of-ai { display: grid; padding: 0 var(--side); } .app .ai .choice { border-radius: 22px; background: var(--panel); overflow: hidden; margin-bottom: 10px; transition: margin .5s cubic-bezier(.2, 1, .3, 1), opacity .3s; }
+.app .ai .hold, .app .ai .fold { display: grid; transition: grid-template-rows .5s cubic-bezier(.2, 1, .3, 1); } .app .ai .hold { grid-template-rows: 1fr; } .app .ai .fold { grid-template-rows: 0fr; } .app .ai :is(.hold, .fold) > * { min-height: 0; overflow: hidden; }
+.app .ai .open .fold { grid-template-rows: 1fr; } .app .ai .aside { opacity: 0; margin-bottom: 0; } .app .ai .aside .hold { grid-template-rows: 0fr; }
+.app .ai .way { display: flex; align-items: center; gap: 14px; width: 100%; padding: 15px 14px; background: none; text-align: left; } .app .ai .way .words { flex: 1; } .app .ai .way b { display: block; font-weight: 500; line-height: 1.3; } .app .ai .way small { display: block; margin-top: 3px; font-size: 13px; line-height: 1.35; color: var(--soft); text-wrap: pretty; }
+.app .ai .way .go { margin: 0; transition: transform .5s cubic-bezier(.2, 1.4, .4, 1); } .app .ai .open .way .go { transform: rotate(90deg); }
+.app .ai .form { display: grid; gap: 14px; padding: 0 14px; } .app .ai .form .box { background: var(--raised); } .app .ai .form :is(small, p) { text-wrap: pretty; } .app .ai .form-problem { font-size: 15px; line-height: 1.4; text-align: center; color: color-mix(in srgb, var(--rose) 62%, var(--text)); } .app .ai .form-problem:empty { display: none; }
+.app .ai > .scroll { transition: opacity .3s; } .app .ai.over > .scroll { opacity: 0; }
+.app .ai .out { color: var(--text); text-underline-offset: 3px; }
+
+/* A wide screen, where Beeko sits beside the column, and a phone on its side */
+.wide-screen :is(.welcome, .ai) .orb { flex-basis: 0; } .app.wide-screen .scan.trouble .under { grid-template-rows: 0 auto auto; }
+@media (max-height: 600px) { .app .connect .code-slot { min-height: 90px; } .app .connect .steps { gap: 8px; } .app .connect .note { padding: 8px var(--side) 12px; } }
+@media (max-height: 520px) {
+  .app .connect .top { margin-bottom: 6px; } .app .connect .note { padding-block: 4px 6px; } .app .connect .code-slot { min-height: 0; } .app .connect .steps { gap: 8px; } .app .welcome .greet { padding-bottom: 22px; }
+  .app .scan:not(.trouble) .under { gap: 8px; } .app .scan .under p { max-width: none; } .app .handshake .greet { padding-top: 34px; }
+}
+
+/* The question about a link: whose address it is, with the part that tells it in full light */
+.app .sure .sure-where { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px 16px 10px 10px; border-radius: 18px; background: #000; box-shadow: inset 0 0 0 1px #ffffff14; font: 400 16px/1.4 "Geist Mono", ui-monospace, monospace; font-variant-ligatures: none; color: var(--soft); }
+.app .sure .sure-where i { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--raised); color: var(--text); } .app .sure .sure-where > span { min-width: 0; } .app .sure .sure-where b { display: inline-block; max-width: 100%; font-weight: 500; color: var(--text); }

@@ -1,0 +1,25 @@
+/* A call: what both sides say, and the ways to help and to end it. The room for the words keeps its height, so the field and the buttons never move. */
+.app .calling h2 { margin-bottom: -8px; } .app .call-now { display: flex; justify-content: space-between; gap: 14px; margin: 0; color: var(--soft); font-variant-numeric: tabular-nums; } .app .call-now > :last-child { flex: none; white-space: nowrap; }
+.app .sheet .call-room { flex: 0 1 auto; display: flex; flex-direction: column; gap: 12px; min-height: 96px; height: clamp(104px, calc(var(--tall, 100dvh) - 478px), 420px); }
+.app .call-room .call-lines { flex: 1 1 0; min-height: 0; padding: 14px 16px; border-radius: 22px; background: var(--panel); outline-offset: -2px; touch-action: pan-y; }
+.app .call-lines p { margin: 0; padding: 0; } .app .call-lines .call-first { text-wrap: pretty; }
+.app .call-lines :is(.call-line, .call-part, .call-you) { display: grid; gap: 2px; line-height: 1.4; overflow-wrap: anywhere; } .app .call-lines [hidden] { display: none; }
+.app .call-lines b { font-size: 13px; font-weight: 450; color: var(--soft); } .app .call-lines .call-us b { color: color-mix(in srgb, var(--violet) 55%, var(--text)); } .app .call-lines .same b { display: none; }
+.app .call-lines .call-line + :not(.same, .call-sent), .app .call-sent > p { margin-top: 13px; } .app .call-lines .call-line + .same { margin-top: 3px; }
+.app .call-lines :is(.call-part, .call-sent > p) span { opacity: .5; transition: opacity .3s; }
+.app .call-asks { flex: none; display: grid; gap: 10px; } .app .call-asks:empty, .app .call-wrong:empty { display: none; } .app .call-row { display: flex; flex-wrap: wrap; gap: 8px; } .app .call-asks .warning { margin: 0; }
+.app .call-wrong { flex: none; margin: 0; padding: 0 4px; line-height: 1.4; color: color-mix(in srgb, var(--rose) 60%, var(--text)); }
+.app .calling .composer { padding: 0; transition: opacity .3s; } .app .calling .composer[inert] { opacity: .35; } .app .calling .field { background: var(--raised); } .app .calling .composer:has(:placeholder-shown) .speak { opacity: .4; }
+.app .call-ends { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .app .call-ends.alone { grid-template-columns: 1fr; } .app .call-ends .wide { padding: 8px 14px; } .app .call-row .white { background: var(--text); }
+.app.beeko:not(.wide-screen):has(.calling:not([inert])) .toasts.high { translate: none; }
+
+/* The bar that leads back to it, over the one of a card that waits */
+.app .card-bar.call-bar { --foot: calc(env(safe-area-inset-bottom, 0px) + 20px); bottom: var(--foot); opacity: 0; transform: translateY(62px) scale(.9); transition: transform .5s cubic-bezier(.2, 1.35, .35, 1), opacity .25s, visibility 0s .4s, bottom .3s; font-variant-numeric: tabular-nums; }
+.app .card-bar.call-bar.there { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; } .app .call-bar .card-lamp { background: var(--ok); box-shadow: 0 0 14px 3px color-mix(in srgb, var(--ok) 60%, #0000); animation: none; }
+.app.call-aside .composer { margin-top: 74px; } .app.call-aside.holding .composer { margin-top: 142px; } .app.holding .card-bar.call-bar { bottom: calc(var(--foot) + 68px); } .app.call-aside:not([data-place=call]) .toasts:not(.high) { translate: 0 -72px; } .app.call-aside .page > .scroll { padding-bottom: 110px; }
+.app[data-place=call].holding .card-bar.call-bar { top: calc(env(safe-area-inset-top, 0px) + 142px); }
+@media (max-height: 520px) { .app .sheet .call-room { height: auto; min-height: 120px; } }
+@media (prefers-reduced-motion: reduce) { .app .card-bar.call-bar { transition: none; } }
+
+/* On the page Connections: whom Beeko leaves alone */
+.leaf .stack.tight.nevers { gap: 16px; } .leaf .nevers small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.35; color: var(--soft); } .leaf .nevers .small { flex: none; } .leaf .nevers span { min-width: 0; }

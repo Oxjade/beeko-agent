@@ -1,0 +1,38 @@
+{
+  "name": "beeko",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "shared",
+    "hub",
+    "app"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "prestart": "node scripts/build-app.mjs --if-needed",
+    "start": "node --disable-warning=ExperimentalWarning hub/src/main.js",
+    "pair": "node --disable-warning=ExperimentalWarning hub/src/cli.js pair",
+    "phones": "node --disable-warning=ExperimentalWarning hub/src/cli.js phones",
+    "remove": "node --disable-warning=ExperimentalWarning hub/src/cli.js remove",
+    "join": "node --disable-warning=ExperimentalWarning hub/src/cli.js join",
+    "trust": "node --disable-warning=ExperimentalWarning hub/src/cli.js trust",
+    "status": "node --disable-warning=ExperimentalWarning hub/src/cli.js status",
+    "devices": "node --disable-warning=ExperimentalWarning hub/src/cli.js devices",
+    "build": "node scripts/build-app.mjs",
+    "site": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-site.mjs",
+    "test": "node --disable-warning=ExperimentalWarning --test \"hub/test/*.test.js\" \"app/test/*.test.js\" \"site/test/*.test.js\"",
+    "prompt": "node --disable-warning=ExperimentalWarning hub/src/prompt.js",
+    "test:app": "node hub/test/browser.mjs",
+    "watch": "node scripts/build-app.mjs --watch"
+  },
+  "devDependencies": {
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0"
+  }
+}

@@ -1,0 +1,35 @@
+/* The page "Voice" and the first minute of the voice (voice-pick.js, pages/voice.js, voice-first.js). */
+
+/* A line with a big play button. The ring around it shows how far the sentence is. */
+.app .a-voice { min-height: 78px; padding-left: 10px; }
+.app .a-voice .hit { position: relative; min-height: 78px; padding-left: 10px; cursor: pointer; } .app .a-voice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.app .a-voice .hit:has(:focus-visible) { outline: 2px solid var(--text); outline-offset: -4px; border-radius: 22px; }
+.app .listen { --at: 0; position: relative; flex: none; display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border-radius: 50%; background: var(--raised); color: var(--text); transition: transform .4s cubic-bezier(.2, 1.7, .4, 1), background .25s; }
+.app .listen:active { transform: scale(.93); } .app .listen:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; } @media (hover: hover) { .app .listen:hover { filter: brightness(1.2); } }
+.app .listen::before { content: ""; position: absolute; inset: -4px; border-radius: 50%; padding: 3px; opacity: 0; transition: opacity .25s; background: conic-gradient(var(--violet), var(--rose), var(--apricot) calc(360deg * var(--at)), #ffffff14 0); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.app .sounds .listen::before { opacity: 1; } .app .listen .icon { grid-area: 1 / 1; }
+/* The one large button of the first time. The word on it gives way to the line of the voice. */
+.app .hear { display: flex; align-items: center; gap: 16px; width: 100%; height: 78px; padding: 0 22px 0 10px; border-radius: 39px; background: var(--panel); text-align: left; transition: transform .4s cubic-bezier(.2, 1.7, .4, 1); } .app .hear:active { transform: scale(.98); } .app .hear .listen { width: 58px; height: 58px; }
+.app .hear-room { flex: 1; display: grid; align-items: center; } .app .hear-room > * { grid-area: 1 / 1; transition: opacity .3s; } .app .hear-word { font-weight: 450; } .app .hear .bk-line { height: 38px; opacity: 0; } .app .hear.sounds .bk-line { opacity: 1; } .app .hear.sounds .hear-word { opacity: 0; }
+.app .a-voice .tick { flex: none; display: grid; margin-right: 18px; color: var(--text); opacity: 0; transform: scale(.4); transition: opacity .2s, transform .45s cubic-bezier(.2, 1.7, .4, 1); } .app .a-voice:has(input:checked) .tick { opacity: 1; transform: none; }
+.leaf .slot:has(.a-voice):not(:first-child)::before { left: 76px; } .app .leaf .group:has(.a-voice) :is(h2, .note) { padding-left: 14px; }
+
+/* What the voices need: the file on the server */
+.app .voice-file { display: grid; gap: 8px; justify-items: start; padding: 16px; border-radius: 22px; background: var(--panel); } .app .voice-file b { font-weight: 450; } .app .voice-file p { font-size: 15px; line-height: 1.4; } .app .voice-file .small { margin-top: 6px; } .app .voice-file:not([data-tone=""]) { background: color-mix(in srgb, var(--apricot) 13%, #0e0d11); } .app .voice-file:not([data-tone=""]) :is(b, p) { color: color-mix(in srgb, var(--apricot) 55%, var(--text)); }
+.app .how-far { position: relative; width: 100%; height: 6px; margin-top: 6px; border-radius: 3px; overflow: hidden; background: #ffffff14; }
+.app .how-far i { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, var(--violet), var(--rose)); transform: translateX(calc(-100% + 100% * var(--at, 0))); transition: transform .5s linear; }
+.app .works .how-far i { animation: works 1.6s ease-in-out infinite alternate; } @keyframes works { from { opacity: 1; } to { opacity: .45; } }
+.leaf .voices { display: grid; gap: 10px; justify-items: start; padding: 0 16px 8px 76px; } .leaf .voices .picks { width: 100%; }
+.app .out { color: var(--text); text-decoration-color: var(--soft); text-underline-offset: 3px; }
+
+.leaf .voice-foot { padding: 0 14px; font-size: 13px; line-height: 1.45; text-wrap: pretty; } .leaf .voice-foot .out { white-space: nowrap; }
+
+/* The first minute: a step of the welcome, or a sheet */
+.app .first-voice p > span { display: inline-block; }
+.app .screen.first-voice { overflow: hidden auto; scrollbar-width: none; } .app .screen.first-voice > * { flex-shrink: 0; } .app .screen.first-voice .orb { flex: 1 0 180px; }
+.app .first-voice .greet { padding-bottom: 24px; } .app .first-voice .greet h1 { font-size: 34px; line-height: 1.08; letter-spacing: -.035em; margin: 0; } .app .first-voice .greet p { margin-top: 12px; text-wrap: balance; }
+.app .first-voice .hear-row { display: flex; padding: 0 var(--side) 26px; } .app .screen.first-voice .foot { display: grid; justify-items: center; gap: 12px; padding: 0 var(--side) 8px; } .app .screen.first-voice .later { animation: come-up 1s cubic-bezier(.16, 1, .3, 1) backwards; }
+.app .first-voice .wide { height: auto; min-height: 58px; padding: 8px 20px; line-height: 1.25; text-wrap: balance; } .app .sheet.first-voice .hear { background: var(--raised); } .app .sheet.first-voice .listen { background: #ffffff14; }
+@media (max-height: 620px) { .app .screen.first-voice .orb { flex-basis: 110px; min-height: 0; } .app .first-voice .greet { padding-bottom: 14px; } .app .first-voice .hear-row { padding-bottom: 14px; } .app .hear { height: 66px; } }
+.wide-screen .screen.first-voice .orb { flex-basis: 0; }
+@media (max-width: 345px) { .leaf .voices { padding-left: 16px; } }

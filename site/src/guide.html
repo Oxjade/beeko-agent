@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{name}} guide: install it on your server, connect your phone, choose your AI</title>
+<meta name="description" content="How to install {{name}}, your own self-hosted agent, on a VPS, a home server or your own PC, reach it safely, connect your phone and choose your AI. Also what {{name}} may do, who sees your data, and what works today.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<noscript><style>.toc { position: static !important; } .toc-list { visibility: visible !important; opacity: 1 !important; } .toc-button, .code .button, [data-loader], .guide-face { display: none !important; }</style></noscript>
+</head>
+<body class="guide">
+<a class="skip" href="#main">Skip to content</a>
+
+{{menu}}
+
+<nav class="toc" aria-label="On this page">
+  <button type="button" class="toc-button" aria-expanded="false" aria-controls="toc-list"><span>On this page:</span> <b><span>Requirements</span></b><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 6.5L6 1.5L11 6.5"/></svg></button>
+  <ul class="toc-list" id="toc-list">
+    <li><a href="#need">Requirements</a></li><li><a href="#install">Install</a></li><li><a href="#reach">Remote access</a></li><li><a href="#pair">Connect your phone</a></li><li><a href="#ai">Choose your AI</a></li><li><a href="#first">Your first message</a></li>
+    <li><a href="#servers">Watch your server</a></li><li><a href="#connections">Connections</a></li><li><a href="#may">What {{name}} may do</a></li><li><a href="#private">Privacy</a></li><li><a href="#today">What works today</a></li><li><a href="#questions">Help</a></li>
+  </ul>
+</nav>
+
+<main id="main" class="pages">
+<header>
+  <h1>Guide</h1><i class="guide-face" aria-hidden="true"></i>
+  <p>Install {{name}} on your server, connect your phone and send the first message. That is the first six parts. The rest is for later.</p>
+  <div class="on-phone"><p>You type these commands on your server. Open this page on the machine you connect from.</p>
+    <p class="address" hidden></p><button type="button" class="button quiet small" hidden>Send me the link</button></div>
+</header>
+
+<section id="need"><h2>Requirements</h2>
+  {{first}}
+  <p>{{tried}} <a href="#today">See what works today</a>.</p>
+  <p>You need:</p>
+  <dl>
+    <div><dt>A server</dt><dd>Linux with systemd or Docker: a VPS, a home server, a mini PC, a NAS or a Raspberry Pi. You need SSH access and <code>sudo</code>. Your own PC with Linux or a Mac works too. Do not run this version on Windows: the safety rules for it come later.</dd></div>
+    <div><dt><a href="https://nodejs.org">Node.js</a> 22.18 or newer, and <a href="https://git-scm.com">Git</a></dt><dd>Install Node.js for the whole system, not with nvm in your home folder: the service cannot read it there. The version in the package sources of Debian and Ubuntu is often too old. With Docker you need Docker with Compose, and Git.</dd></div>
+    <div><dt>A way to reach it</dt><dd>Your own domain, or a private network such as Tailscale, WireGuard or OpenVPN. For a server at home, the local network is enough.</dd></div>
+    <div><dt>An AI</dt><dd>An API key from a service such as <a href="https://platform.deepseek.com/api_keys">DeepSeek</a>, or <a href="https://ollama.com">Ollama</a>, which needs about <a href="#strong">16 GB of memory</a>.</dd></div>
+    <div><dt>A phone</dt><dd>With a camera and a browser.</dd></div>
+  </dl>
+  <h3>Node.js on Debian and Ubuntu</h3>
+  <div class="code"><pre tabindex="0"><code><span>sudo apt update &amp;&amp; sudo apt install -y curl git</span>
+<span>curl -fsSL https://deb.nodesource.com/setup_24.x -o nodesource_setup.sh</span>
+<span>sudo -E bash nodesource_setup.sh</span>
+<span>sudo apt install -y nodejs</span>
+<span>node <b>--version</b></span></code></pre><button type="button" class="button small">Copy</button></div>
+  <p>The script comes from NodeSource. Read it before you run it. If you are logged in as root, leave out <code>sudo</code>.</p>
+</section>
+
+<section id="install"><i data-loader="pixels" data-label="Installing" aria-hidden="true"></i><h2>Install</h2>
+  {{start}}
+  <p>You get {{name}} with <code>git clone</code>, and every command after that runs in the folder you cloned.</p>
+  <h3>On Linux with systemd</h3>
+  <p>Clone and build as your normal user. Nothing from npm runs as root.</p>
+  <div class="code"><pre tabindex="0"><code><span>git clone {{repo}} {{slug}}</span>
+<span>cd {{slug}}</span>
+<span>npm ci</span>
+<span>npm run build</span></code></pre><button type="button" class="button small">Copy</button></div>
+  <p>The next part installs it as a service, with the address your phone will use.</p>
+  <p>It also prepares the browser that {{name}} uses for websites. The packages are listed before you say yes, and <code><b>--no-browser</b></code> leaves them out. On a new Ubuntu 24.04 they are 59 MB.</p>
+  <h3>With Docker</h3>
+  <div class="code"><pre tabindex="0"><code><span>git clone {{repo}} {{slug}}</span>
+<span>cd {{slug}}</span></code></pre><button type="button" class="button small">Copy</button></div>
+  <p>The next part starts it. In a container, {{name}} sees only the container: its own disk, processes and files. It cannot check or restart the services of the host. To look after the whole server, install it with systemd.</p>
+  <h3 id="pc">On your own PC</h3>
+  <div class="code"><pre tabindex="0"><code><span>git clone {{repo}} {{slug}}</span>
+<span>cd {{slug}}</span>
+<span>npm install</span>
+<span>npm start</span></code></pre><button type="button" class="button small">Copy</button></div>
+  <p>The QR code appears in the terminal. Phone and PC must be in the same network. {{name}} runs until you close the terminal or press Ctrl+C. Continue with <a href="#pair">Connect your phone</a>.</p>
+  <details><summary>More about installing</summary>
+    <p>With Docker, the browser for websites is a container of its own. Write <code>COMPOSE_PROFILES=browser</code> into <code>.env</code> before you start. Without Docker, <code>sudo {{slug}} browser</code> prepares it later.</p>
+    <p>To update, go to the folder you cloned and run <code>git pull &amp;&amp; npm ci &amp;&amp; npm run build &amp;&amp; sudo sh server/install.sh</code>. Your settings stay. With Docker, run <code>git pull</code>, then <code>docker compose up -d <b>--build</b></code>.</p>
+    <p>To back up, copy <code>/var/lib/{{slug}}/.{{slug}}</code>. On a PC it is <code>~/.{{slug}}</code>, with Docker the volume <code><b>{{slug}}-data</b></code>. It holds everything {{name}} knows, with your API key and the keys of your phones, so protect the copy like a password.</p>
+    <p>The app calls the server by its host name. To choose another name, run <code>sudo sh server/install.sh <b>--name</b> atlas</code>. With Docker, add <code>BEEKO_NAME=atlas</code> to <code>.env</code>.</p>
+    <p>To remove {{name}}, run <code>sudo sh server/install.sh <b>--uninstall</b></code>. It keeps your chats, keys and phones in <code>/var/lib/{{slug}}</code>. Add <code class="whole"><b>--with-data</b></code> to delete them too.</p>
+    <p>On a PC, delete the folder you cloned and the folder <code>.{{slug}}</code> in your home folder. {{name}} saves the files it makes for you in <code>{{name}}</code> in your home folder, or in <code>{{name}}-files</code> when the program itself is in a folder of that name.</p>
+  </details>
+</section>
+
+<section id="reach"><h2>Remote access</h2>
+  <p>Choose one of three ways. With systemd, run the command in the folder you cloned. It shows everything it will do, asks once, then installs and starts the service. With <code><b>--dry-run</b></code> it only shows it.</p>
+  <p>With Docker, write the line into the file <code>.env</code> next to <code>compose.yaml</code>, then run <code>docker compose up -d</code>.</p>
+  <p class="careful">Do not open port 4747 to the internet. {{name}} hands out no link to a public address without HTTPS. If it finds nothing else, it says so and names the first two ways.</p>
+  <h3>Your own domain, with HTTPS</h3>
+  <p>For a VPS, or whenever you want to use {{name}} without a VPN. You need a domain or subdomain that points to the server, and a reverse proxy.</p>
+  <p>Point the domain to the server with an A record, and an AAAA record for IPv6. Open ports 80 and 443 in the firewall of the server and in the one of your provider. Port 4747 stays closed.</p>
+  <div class="code"><pre tabindex="0"><code><span>sudo sh server/install.sh <b>--url</b> https://beeko.example.com</span></code></pre><button type="button" class="button small">Copy</button></div>
+  <p>With Docker: <code>BEEKO_URL=<wbr>https://beeko.example.com</code></p>
+  <p>{{name}} then listens only on 127.0.0.1, port 4747. Only the proxy reaches it. With <a href="https://caddyserver.com">Caddy</a> as the proxy, install it first:</p>
+  <div class="code"><pre tabindex="0"><code><span>sudo apt install -y caddy</span></code></pre><button type="button" class="button small">Copy</button></div>
+  <p>Add this to <code>/etc/caddy/Caddyfile</code>:</p>
+  <div class="code"><pre tabindex="0"><code><span>beeko.example.com {</span>
+<span class="in">  reverse_proxy 127.0.0.1:4747</span>
+<span>}</span></code></pre><button type="button" class="button small">Copy</button></div>
+  <p>Then load it. Caddy gets the certificate by itself.</p>
+  <div class="code"><pre tabindex="0"><code><span>sudo systemctl reload caddy</span></code></pre><button type="button" class="button small">Copy</button></div>
+  <p>With nginx, the proxy must pass WebSocket on. Put this into the <code>server</code> block that has your certificate:</p>
+  <div class="code"><pre tabindex="0"><code><span>location / {</span>
+<span class="in">  proxy_pass http://127.0.0.1:4747;</span>
+<span class="in">  proxy_http_version 1.1;</span>
+<span class="in">  proxy_set_header Host $http_host;</span>
+<span class="in">  proxy_set_header Upgrade $http_upgrade;</span>
+<span class="in">  proxy_set_header Connection "upgrade";</span>
+<span class="in">  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;</span>
+<span>}</span></code></pre><button type="button" class="button small">Copy</button></div>
+  <p>Then check and load it:</p>
+  <div class="code"><pre tabindex="0"><code><span>sudo nginx -t &amp;&amp; sudo systemctl reload nginx</span></code></pre><button type="button" class="button small">Copy</button></div>
+  <p>Anyone who knows the address can load the page of the app. Without a pairing code they get no further. If you do not want the page to be public, take a private network.</p>
+  <h3>A private network: Tailscale, WireGuard or OpenVPN</h3>
+  <p>Install the VPN on the server and on your phone. Use the address that the server has inside the VPN: <code>tailscale ip -4</code> shows it for Tailscale, <code class="whole">ip -4 addr</code> for the others.</p>
+  <div class="code"><pre tabindex="0"><code><span>sudo sh server/install.sh <b>--address</b> 100.101.102.103</span></code></pre><button type="button" class="button small">Copy</button></div>
+  <p>With Docker: <code>BEEKO_ADDRESS=<wbr>100.101.102.103</code>. Use the address there, not a name.</p>
+  <p>{{name}} then listens on this address and on 127.0.0.1. Nobody outside the VPN reaches it. If the VPN starts later than {{name}}, it waits for the address.</p>
+  <p>With HTTPS the app can also use the microphone and the camera. Tailscale can give you that without a domain. Switch on HTTPS certificates in its admin console, then run:</p>
+  <div class="code"><pre tabindex="0"><code><span>sudo tailscale serve <b>--bg</b> 4747</span>
+<span>sudo sh server/install.sh <b>--url</b> https://atlas.NAME.ts.net</span></code></pre><button type="button" class="button small">Copy</button></div>
+  <p><code>tailscale serve status</code> shows your address. Nobody has tried this with {{name}} yet.</p>
+  <p>On your own PC, start {{name}} with the address: <code>BEEKO_ADDRESS=<wbr>100.101.102.103 npm start</code>.</p>
+  <h3>At home, in the local network</h3>
+  <div class="code"><pre tabindex="0"><code><span>sudo sh server/install.sh</span></code></pre><button type="button" class="button small">Copy</button></div>
+  <p>{{name}} finds the address by itself. In Docker it cannot, so set the address of the server in your network, for example <code>BEEKO_ADDRESS=<wbr>192.168.1.20</code>.</p>
+  <p>Your phone reaches it while it is in the same network. From outside, use one of the two ways above.</p>
+  <h3>Check that it runs</h3>
+  <div class="code"><pre tabindex="0"><code><span>sudo {{slug}} status</span></code></pre><button type="button" class="button small">Copy</button></div>
+  <p>This shows the address for your phone. The log is in <code>journalctl <b>-u {{slug}}</b></code>. With Docker: <code>docker compose exec {{slug}} {{slug}} status</code>.</p>
+</section>
+
+<section id="pair"><i data-loader="bee" data-label="Connecting" aria-hidden="true"></i><h2>Connect your phone</h2>
+  <ol><li>Print a pairing code. You can do this over SSH while the service runs.
+    <div class="code"><pre tabindex="0"><code><span>sudo {{slug}} pair</span></code></pre><button type="button" class="button small">Copy</button></div>
+    <p>With Docker: <code>docker compose exec {{slug}} {{slug}} pair</code>. On a PC, press Enter in the terminal where {{name}} runs.</p></li>
+    <li>Point the camera of your phone at the QR code and tap the link that appears.</li>
+    <li>The app opens in the browser. There is nothing to install. Save the page as a bookmark. The command waits and names the phone when it is connected.</li></ol>
+  <ul class="notes"><li>A code works once, and only for 10 minutes. The next command makes a new one, also for a second phone.</li><li>The QR code needs a terminal at least 45 columns wide. If you cannot scan it, open the link below it on your phone. Until it is used, this link is as good as a password.</li><li>Every connected phone sees the same chat and can say yes.</li><li>To see or remove phones: <code>sudo {{slug}} phones</code> and <code class="whole">sudo {{slug}} remove &lt;id&gt;</code>.</li></ul>
+</section>
+
+<section id="ai"><i data-loader="run" data-label="Checking" aria-hidden="true"></i><h2>Choose your AI</h2>
+  <p>The app asks which AI {{name}} should think with. You have three choices.</p>
+  <dl>
+    <div><dt>DeepSeek</dt><dd>Create an account, add credit and create an API key. Paste the key into the app. DeepSeek charges each answer to that credit, and the thinking happens on their servers.</dd></div>
+    <div><dt>Self-hosted, with Ollama</dt><dd>Then you own the AI too. Install Ollama, download a model and type its name in the app. Ollama may run on another machine in your private network: enter its address. It costs nothing, but the machine needs about <a href="#strong">16 GB of memory</a>.</dd></div>
+    <div><dt>Another service</dt><dd>For services that work like OpenAI. You need the address, the name of a model and an API key.</dd></div>
+  </dl>
+  <p>Then press Check and save. Your key stays on your server.</p>
+  <h3 id="strong">Hardware for Ollama</h3>
+  <p>As a rule of thumb, the machine with the AI needs 16 GB of memory or more. On less, the answers come slowly, or the AI does not start. On a small VPS, use a service instead. In <a href="https://ollama.com/search?c=tools">Ollama’s list</a>, take a model that can use tools and is not larger than half of the memory. Some small models can only talk and cannot do jobs. {{name}} notices this and tells you in Settings.</p>
+</section>
+
+<section id="first"><h2>Your first message</h2>
+  <p>Write what you need, in your own words. For example:</p>
+  <ul class="said"><li>“Server status”</li><li>“Which services failed?”</li><li>“What fills the disk?”</li><li>“Which certificates expire soon?”</li><li>“Why is the internet at home slow?”</li>
+    <li>“Compare the three cheapest VPS with 4 GB of memory, with the source of each price.”</li>
+    <li>“Every morning at eight, check the server. Write only when something is wrong.”</li></ul>
+  <ul class="notes"><li>Sometimes {{name}} asks before it goes on. Read the command, then say yes or no.</li><li>To end a job, press Stop.</li>
+    <li>Your phone can ring while the app is closed. Turn it on under <a href="#connections">Connections</a>.</li></ul>
+</section>
+
+<section id="servers"><h2>Watch your server</h2>
+  <h3>What it checks without asking</h3>
+  <p>Disk space, memory, load and uptime. Services that have failed. Docker containers. Updates that wait, and whether the server needs a restart. Certificates that expire soon.</p>
+  <h3>Only when something is wrong</h3>
+  <p>Ask for a check every hour or at a time of the day, and add “write only when something is wrong”. This check needs no AI and costs nothing. You get one message when a problem begins and one when it is over.</p>
+  <p>The message waits in the app, and your phone rings for it when you have turned that on. When the server itself is down, {{name}} cannot tell you, so do not use it as your only monitoring. The page Schedules shows when it last looked.</p>
+  <h3>By itself</h3>
+  <p>On the page Schedules you choose what {{name}} looks at without being asked: the server and what you have connected. It writes at most three messages a day, and alarms on top. You can also choose a morning brief and quiet hours. Most of this needs no AI and costs nothing.</p>
+  <h3>Standing orders</h3>
+  <p>Say what should happen and when, for example “When nginx fails, restart it and tell me”. Your phone shows exactly what {{name}} may then do without asking, and you hold the button to approve it. An order can never pay, delete or send a mail. You stop it under Schedules.</p>
+  <p>For services, disks and certificates, an order watches the server that {{name}} runs on, not your other machines yet.</p>
+  <h3>What it changes, and with which rights</h3>
+  <p>The user <code>{{slug}}</code> may look, but it may not change the system. sudo does not work for it. You decide what else it may do:</p>
+  <dl>
+    <div><dt>Restart a service</dt><dd><code>sudo sh server/install.sh <b>--may</b> "restart nginx.service"</code></dd></div>
+    <div><dt>Start a service</dt><dd>Add <code>start</code> and its name: <code><b>--may</b> "restart nginx.service, start certbot.service"</code></dd></div>
+    <div><dt>Install package updates</dt><dd>Add <code>update</code>: <code><b>--may</b> "restart nginx.service, update"</code></dd></div>
+    <div><dt>Restart the server</dt><dd>Add <code>reboot</code>.</dd></div>
+    <div><dt>Read the system log</dt><dd><code>sudo usermod -aG <b>systemd-journal</b> {{slug}}</code>, then <code>sudo systemctl restart {{slug}}</code></dd></div>
+    <div><dt>See and restart containers</dt><dd><code>sudo usermod -aG docker {{slug}}</code>, then <code>sudo systemctl restart {{slug}}</code>. Careful: access to Docker is as strong as root.</dd></div>
+  </dl>
+  <ul class="notes"><li><code><b>--may</b></code> replaces the whole list, and <code><b>--may</b> ""</code> takes everything back. Your phone still asks every time, except for what you approved in a standing order.</li><li>It needs polkit 0.106 or newer. On Debian: <code>sudo apt install polkitd</code>. Ubuntu 22.04 has an older version, so <code><b>--may</b></code> does not work there.</li><li>On Debian and Ubuntu, a PostgreSQL database runs as <code><b>postgresql@17-main</b>.service</code>, not as <code>postgresql.service</code>. <code>systemctl list-units</code> shows the right names.</li></ul>
+  <h3 id="machines">Add another machine</h3>
+  <p>One {{name}} can look after several machines: a second server, a home server, a PC. Each of them calls your server, so no port is opened there. Each takes a yes only from the installed {{name}} app, not from a browser, until you allow that there.</p>
+  <p>The installed app comes later. Until then every phone uses the browser, so a machine that you add can only be looked at. To let {{name}} change things there, type <code>sudo {{slug}} join <b>--may</b> change</code> and <code>sudo {{slug}} join <b>--browser</b> yes</code> on that machine. This needs HTTPS, a domain, and a phone with a fingerprint, face or PIN. Read below what it means first.</p>
+  <ol><li>On your phone, open Connections and choose “Add a machine”. It shows a line that works once and for 10 minutes.</li><li>Get {{name}} on the other machine as under <a href="#install">Install</a>: clone it, then <code>npm ci</code> and <code>npm run build</code>.</li><li>Type the line from your phone there.</li></ol>
+  <p>At first {{name}} only sees how that machine is doing, and it opens no files. What it may do is chosen on that machine, and nowhere else:</p>
+  <dl>
+    <div><dt>Read files in some folders</dt><dd><code>sudo {{slug}} join <b>--look</b> /srv,/var/log</code></dd></div>
+    <div><dt>Change things, each one after your yes</dt><dd><code>sudo {{slug}} join <b>--may</b> change</code></dd></div>
+    <div><dt>Take a yes from a browser too</dt><dd><code>sudo {{slug}} join <b>--browser</b> yes</code></dd></div>
+    <div><dt>Believe a phone by its code, when no phone that the machine knows can let it in</dt><dd><code>sudo {{slug}} <b>trust</b></code></dd></div>
+    <div><dt>Take a phone off, and end what it always allowed</dt><dd><code>sudo {{slug}} trust <b>--remove</b></code></dd></div>
+    <div><dt>Leave the server, and end what was always allowed and connected there</dt><dd><code>sudo {{slug}} join <b>--leave</b></code></dd></div>
+  </dl>
+  <p>The code of a phone stands on a page of its own in the app: open Settings and tap “This phone’s code” at the top. Nothing from your server stands on that page. A code anywhere else does not count, also not one in the list of Settings or in a notification.</p>
+  <p>The app shows the text that the machine wrote and signs exactly that. The machine’s own name comes first, and the name you gave it stands behind it in quotes. Each file that {{name}} writes there, and each change to one, stands on a card of its own. When the machine recognises such a file in a command that starts it, the whole file stands on that card too. For a command, “Always allow” is offered only when it looks, changes nothing and starts no file by its path. What your server adds to a card stands under “Your server says”, and so does a problem that it reports on the page of the machine.</p>
+  <p>What your server can do there without a yes:</p>
+  <ul class="notes"><li>See how the machine and its services are, the files in the folders you named, and, once it may change things, the names of files elsewhere.</li><li>Test the internet connection, which loads some data, and turn the test of the speed on or off.</li><li>Do what you allowed for always.</li><li>Give the machine another name, and stop what {{name}} does there.</li><li>Take away a service or something you allowed for always.</li><li>Let the machine go. Then the program of {{name}} there ends, and so does everything you allowed for always and connected there. What you typed on the machine stays, only other phones have to be let in again after a new join.</li></ul>
+  <p>In a browser the page comes from your server. Whoever takes over your server could change that page and say yes in your place. The installed app brings its own page, so this does not work there. A page on the home screen of your phone still comes from your server, so it counts as a browser. The apps for Android and iPhone come later.</p>
+  <p>If you allow a browser, the machine takes one yes at a time from it, and only with your fingerprint, face or PIN. This needs HTTPS and a domain. A browser cannot allow something for always, use the programs on the screen, let in another phone or add a service there.</p>
+  <p>What stays open:</p>
+  <ul class="notes"><li>In a browser that you allowed, whoever controls your server could show you one thing and have you confirm another, or show you the code of another phone. Allow a browser only when you are sure of your server.</li><li>A command can start a file that its card does not show: one that {{name}} did not write, one that somebody changed afterwards, or one that it starts in another way, for example with <code>make</code>, <code>npm</code> or after <code>cd</code>.</li><li>In a program on the screen that you allowed there, {{name}} may click and type for 10 minutes, and also save files. It asks again before it sends, deletes or closes without saving.</li><li>Whoever controls your server sees what you let {{name}} look at there.</li><li>A machine that you added with SSH has no {{name}} that checks a yes.</li></ul>
+  <p>The line that adds a machine comes from the page that shows it. After you typed it, the machine names the phones that can approve things there. If you made the line in a browser and the machine names “The phone that added this machine, with the app”, that page was changed. Then type <code>sudo {{slug}} join <b>--leave</b></code> there, and check your server.</p>
+  <p>Where nothing can be installed, choose SSH. Compare the fingerprint, and {{name}} runs commands there with your yes, as the account you name.</p>
+</section>
+
+<section id="connections"><h2>Connections</h2>
+  <p>What {{name}} may use besides your server stands on one page of the app: open the menu and choose Connections. You can take it back there at any time. Your passwords and keys stay on your server, and your AI never gets them.</p>
+  <h3>The web</h3>
+  <dl>
+    <div><dt>Search</dt><dd>Choose who searches for you: DuckDuckGo without an account, Brave with a key of your own, or a SearXNG on your own server. {{name}} can set up SearXNG with Docker after your yes.</dd></div>
+    <div><dt>Browser</dt><dd>Press “Install the browser”. It loads 120 MB, and the server needs about 2 GB of memory. {{name}} asks once for each website. Some sites refuse every browser on a rented server.</dd></div>
+    <div><dt>Signing in</dt><dd>When a site wants a password, {{name}} hands the browser to your phone. You sign in yourself and give it back. The page lists where you are signed in and signs you out.</dd></div>
+  </dl>
+  <h3>Mail, calendar and other apps</h3>
+  <dl>
+    <div><dt>Mail</dt><dd>Enter your address and a password made for apps. The app says where to create it. This works with Gmail, iCloud, Fastmail and any mailbox with IMAP. Outlook does not allow it.</dd></div>
+    <div><dt>Calendar, contacts and files</dt><dd>From iCloud, Nextcloud, Fastmail and others with CalDAV, CardDAV or WebDAV. Google and Outlook calendars do not work yet.</dd></div>
+    <div><dt>Another online service</dt><dd>Any service with an address for MCP, the open standard for agents. You sign in there or enter a key, see what each tool does, and switch on the ones {{name}} may use. Notion, GitHub, Linear and Sentry are on the list. Nobody has tried them with a real account yet.</dd></div>
+  </dl>
+  <h3>Your home lab</h3>
+  <p>Under “Services at home” you connect Proxmox, Portainer, Pi-hole 6 or newer, AdGuard Home and Uptime Kuma, with their address and a token or password. {{name}} looks at them without asking and changes something only after your yes. When it runs on a VPS, <a href="#machines">add a machine</a> at home first. It brings {{name}} there without an open port.</p>
+  <h3>Programs on a PC</h3>
+  <p>On a PC with Linux, {{name}} can also click and type in programs. This works on the PC it runs on, or on one that you <a href="#machines">added as a machine</a>. You allow each program, watch the window on your phone, and can stop it at any moment. It does not touch password managers, terminals and settings for security. It works with X11 and with GNOME on Wayland, where your phone shows the steps without a picture. On Windows and Mac this is not switched on yet.</p>
+  <h3>Calls and texts</h3>
+  <p>Without any setup, {{name}} writes a text and your own phone app opens with it. You press send.</p>
+  <p>For {{name}} to send and call by itself, it needs a number at <a href="https://www.twilio.com">Twilio</a>, which you pay for there. Calls also need an address with HTTPS that leads to port 4748, and only for <code>/calls/</code>. The server needs 2 GB of memory. Calls are in English. {{name}} says first that no person is speaking, and you can take over or hang up.</p>
+  <p>{{name}} does not call numbers in Canada yet, and no mobile phones in the United States, because the law there wants their consent first. In those cases you call from your own phone. A number in the United States must also be registered at Twilio before it can send texts there.</p>
+  <h3>Ringing</h3>
+  <p>Turn on “Ring on this phone”. In a browser this needs HTTPS. On an iPhone, add the page to the home screen first. The app for Android comes later. It is made to ring without HTTPS, but it needs a service that wakes apps: Google’s, which most phones have, or an app such as <a href="https://ntfy.sh">ntfy</a>. None of this is tried on a real phone yet. The text on the lock screen says nothing private until you allow it.</p>
+</section>
+
+<section id="may"><h2>What {{name}} may do</h2>
+  <p>These rules are in the program. Your AI cannot change them.</p>
+  <div class="rules">
+    <div><h3>Without asking</h3><ul><li>Check the server and test its network</li><li>Find files by name, size and date</li><li>Read a web page when it has the address</li>
+      <li>Search the web</li>
+      <li>Read the mail and the calendar you have connected</li>
+      <li>Remember what you tell it, and set reminders and checks</li><li>Write new files in a folder of its own</li></ul></div>
+    <div><h3>Asks first</h3><ul><li>Run a command</li><li>Read or send a file, until you choose “Always allow” for its folder</li><li>Change a file</li><li>On a PC with a screen: open an app, take a picture of the screen</li>
+      <li>Search for words that look private</li>
+      <li>Use a website, and send something there</li>
+      <li>Move mail, or change your calendar and contacts</li>
+      <li>Use a tool of another service</li></ul></div>
+    <div><h3>Asks every time, and you hold the button down</h3><ul><li>Commands that can delete files, send something or change the server, such as <code>rm</code>, <code>curl</code> and <code>systemctl restart</code></li>
+      <li>Sending a mail, a text or an invitation</li>
+      <li>Calling somebody</li>
+      <li>A standing order, once, when you give it</li></ul></div>
+    <div><h3>Never</h3><ul><li>Open hidden folders, key files, the data of a browser, <code>/etc</code>, <code>/root</code>, <code>/var</code> except the logs, or the home folders of other users</li><li>Read pages inside your own network</li><li>Pay for anything</li>
+      <li>Type your passwords</li></ul></div>
+  </div>
+  <p>One exception: a command that you allow can do everything its user can do, also the things under Never. That is why your phone shows it word for word.</p>
+  <h3>Files on a server</h3>
+  <p>{{name}} reads files in its own folder, in places such as <code>/srv</code>, <code>/opt</code>, <code>/mnt</code> and <code>/media</code>, and logs in <code>/var/log</code>, where the rights of its user allow it. It changes files only in its own folder, <code>/mnt</code> and <code>/media</code>. For a file in <code>/etc</code>, it tells you what to change.</p>
+  <ul class="notes"><li>If you choose “Always allow” for a file, it counts for the whole folder: {{name}} may then read, send and open everything in it. You can take this back in Settings.</li><li>If you do not answer, nothing happens.</li><li>A web page, a file or a log can try to trick your AI. {{name}} tells your AI not to take orders from such a text, and it asks more often after reading one. Still, read what your phone shows before you say yes.</li></ul>
+</section>
+
+<section id="private"><h2>Privacy</h2>
+  <h3>Who has what</h3>
+  <dl>
+    <div><dt>Your server</dt><dd>Your chats, your keys and app passwords, your settings and what {{name}} remembers.</dd></div>
+    <div><dt>Your phone</dt><dd>The key that connects it to your server, and messages that are not sent yet.</dd></div>
+    <div><dt>Your AI</dt><dd>Your message, and what it needs to answer. That can be the text of a file or a log, or the names of files and services. With Ollama, this stays in your own network.</dd></div>
+    <div><dt>Your VPS provider</dt><dd>Has technical access to the disk of your VPS. Chats and keys are not encrypted on it.</dd></div>
+    <div><dt>Your reverse proxy or VPN</dt><dd>When your phone connects, not what is said. Messages are encrypted between the phone and {{name}}.</dd></div>
+    <div><dt>Websites</dt><dd>They see a visit when {{name}} reads a page for you. The network test uses Cloudflare and Google. When you ask for the weather, or give your morning brief a town, the name of the town and its place on the map go to Open-Meteo (open-meteo.com).</dd></div>
+    <div><dt>Your search service</dt><dd>What {{name}} searches for. With your own SearXNG, the search engines see your server and not you.</dd></div>
+    <div><dt>Your mail and calendar</dt><dd>{{name}} speaks to your provider directly. Your AI gets the mails and dates that it needs for your question.</dd></div>
+    <div><dt>Twilio</dt><dd>If you use it: the numbers, the texts and the sound of the calls.</dd></div>
+    <div><dt>Google, Apple, Mozilla or ntfy</dt><dd>If your phone rings: that something came, not what it says.</dd></div>
+    <div><dt>Us</dt><dd>Nothing. Your messages never pass through us.</dd></div>
+  </dl>
+  <h3>Keep in mind</h3>
+  <ul class="notes"><li>{{name}} is new. {{checked}}</li><li>In a local network without HTTPS, somebody who controls that network could change the app on its way to your phone. With your own domain or a VPN this cannot happen.</li><li>Somebody who holds your unlocked phone can use {{name}} and say yes. If you lose it, remove it. <a href="#questions">Help</a> shows you how.</li><li>To see what your AI gets at the start of every chat: <code>sudo {{slug}} prompt</code></li></ul>
+</section>
+
+<section id="today"><h2>What works today</h2>
+  {{today}}
+  <p>{{name}} cannot pay for anything. It does not work with Outlook and Google Calendar yet. On a Mac it cannot read the signal of the wireless network yet.</p>
+</section>
+
+<section id="questions"><h2>Help</h2>
+  <details><summary>The app says that my server is offline</summary><p>Check the service with <code>sudo {{slug}} status</code>. If it runs, check the connection: is the VPN on, or does your domain open in the browser of your phone? If the server is at home, the phone must be in the same network, and a firewall on the server must let port 4747 through for it.</p></details>
+  <details><summary>The page opens, but it does not connect</summary><p>Your reverse proxy does not pass WebSocket on. Compare its settings with <a href="#reach">Remote access</a>.</p></details>
+  <details><summary>The service does not start</summary><p>The last lines of <code>journalctl <b>-u {{slug}}</b></code> say why. Often the port is taken or Node.js is too old.</p></details>
+  <details><summary>The QR code does not work</summary><p>It works once, and only for 10 minutes. Print a new one with <code class="whole">sudo {{slug}} pair</code>.</p></details>
+  <details><summary>I lost my phone</summary><p>On the server, <code>sudo {{slug}} phones</code> lists your phones and <code class="whole">sudo {{slug}} remove &lt;id&gt;</code> removes the lost one. It works at once.</p></details>
+  <details><summary>How do I stop {{name}}?</summary><p><code>sudo systemctl stop {{slug}}</code>. With Docker: <code>docker compose down</code>. On a PC, close the terminal.</p></details>
+  <details><summary>Can {{name}} control lights, heating and locks?</summary><p>Not yet. That comes with a later version, through Home Assistant.</p></details>
+  <details><summary>I already have a dashboard for my server. What does {{name}} add?</summary><p>A dashboard shows a problem. {{name}} looks for the reason, says it in words and fixes it after your yes.</p></details>
+  {{stuck}}
+</section>
+</main>
+{{foot}}
+<script src="guide.js" type="module"></script>
+</body>
+</html>

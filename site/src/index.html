@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{name}}: your own self-hosted agent</title>
+<meta name="description" content="Own your compute and your agent. {{name}} is a free, self-hosted agent for a VPS, a home server or your own PC. Connect the AI you choose and control it from your phone.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.className = innerHeight > 720 ? 'js' : 'js short';</script>
+<link rel="stylesheet" href="site.css">
+<noscript><style>.story, .talk, .thinks, .hands, .app { height: auto !important; } .pin { height: auto !important; position: static !important; } .story .pin { padding: 0 var(--edge); } .story article, .story .note { position: static !important; opacity: 1 !important; pointer-events: auto !important; margin-bottom: 4rem; } .world, #connect, #phone, #card, .ways i, .dots i, .app .pin, .talk .hint, [data-sign], [data-loader], [data-thing], .code .button { display: none !important; }</style></noscript>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="world" aria-hidden="true"><canvas id="world"></canvas><div id="shade"></div><div id="grain-slot"></div><div id="orb-slot"></div><div id="blocks-slot"></div><div id="hands-slot"></div></div>
+
+{{menu}}
+
+<main id="main">
+<section class="hero" id="top">
+  <h1><span><span class="rise">Own your compute.</span></span> <span><span class="rise">Own your agent.</span></span></h1>
+  <div class="aside">
+    <p>{{name}} is your own self-hosted agent. Run it on a VPS, a home server or your own PC, connect the AI you choose, and control it from your phone.</p>
+    <p class="actions"><a class="button" href="guide.html">Get started free</a><a class="button quiet" href="#your-server">See it work</a></p>
+    <p class="tiny">Free. No account with us. No subscription.</p>
+  </div>
+</section>
+
+<section class="story" id="story" aria-label="What {{name}} does">
+  <i class="stop" id="your-server"></i><i class="stop" id="your-network"></i><i class="stop" id="your-home"></i>
+  <div class="pin">
+    <article data-chapter="laptop">
+      <h2><span>Every file,</span> <span>within reach.</span></h2>
+      <p>{{name}} finds the file on your server, asks you first, and sends it to your phone.</p>
+      <div class="live"><div data-sign></div><output>backup-report.pdf is on your phone</output></div>
+    </article>
+    <article data-chapter="globe">
+      <h2><span>Network diagnostics,</span> <span>on demand.</span></h2>
+      <p>{{name}} tests the gateway, DNS, latency and download speed, then shows you where the fault is.</p>
+      <div class="live"><div data-sign></div><output>Fault found: slow DNS server</output></div>
+    </article>
+    <article data-chapter="house">
+      <h2><span>Full control</span> <span>of your home. <em class="tag">Coming later</em></span></h2>
+      <p>Later, your own agent will run lights, heating, plugs and locks through Home Assistant, a free program for smart homes.</p>
+      <div class="live"><div data-sign></div><output>Ground floor lights: off</output></div>
+    </article>
+    <p class="note">This is an example. <a href="guide.html#today">See what works today</a>.</p>
+  </div>
+</section>
+
+<section class="talk" id="talk" aria-labelledby="talk-title">
+  <div class="pin">
+    <div class="words">
+      <h2 id="talk-title"><span>Soon you can</span> <span>talk to it. <em class="tag">Planned</em></span></h2>
+      <p>In the apps for Android and iPhone you will say what you need, and {{name}} will answer out loud. In a browser this already works over HTTPS, in our tests. On a server with two cores or more, you can switch on a voice made there.</p>
+      <p class="hint"><span class="turns"><span>This is a demo. It does not listen to you.</span> <span>Press the white button to see it again.</span></span> <a href="guide.html#today">See what works today</a>.</p>
+    </div>
+    <div id="phone"></div>
+  </div>
+</section>
+
+<section class="thinks" id="thinks" aria-labelledby="thinks-title">
+  <div class="pin">
+    <div class="words"><h2 id="thinks-title"><span>It thinks</span> <span>before it acts.</span></h2></div>
+    <ol class="ways">
+      <li><i data-sphere="1"></i><h3>It remembers</h3><p>Tell it once. You can read and change what it knows.</p></li>
+      <li><i data-sphere="2"></i><h3>It makes a plan</h3><p>Big jobs become small steps you can watch.</p></li>
+      <li><i data-sphere="3"></i><h3>It does the work</h3><p>On your server and on the web. You can stop it.</p></li>
+      <li><i data-sphere="4"></i><h3>It checks itself</h3><p>It restarts a service, then checks that it runs.</p></li>
+    </ol>
+    <div id="card"></div>
+  </div>
+</section>
+
+<section class="app" id="app" aria-labelledby="app-title">
+  <div class="words"><h2 id="app-title"><span>It asks first.</span> <span>You decide.</span></h2>
+  <p>Before {{name}} sends a mail, runs a command or changes a file, your phone shows exactly what will happen. You say yes or no.<span class="more"> Reading the state of your server needs no yes.</span></p>
+  <p class="tiny">These are examples. Talking, on the last phone, comes with the apps. <a href="guide.html#today">See what works today</a>.</p></div>
+  <div class="pin"><div class="phones-row" id="phones" aria-hidden="true"></div></div>
+  <div class="try"><a class="button quiet" href="{{demo}}">Try the demo</a><p class="tiny">A made-up server answers. Nothing you write is sent anywhere.</p></div>
+</section>
+
+<section class="hands" id="hands" aria-labelledby="hands-title">
+  <div class="pin">
+    <h2 id="hands-title"><span>No password.</span> <span>Scan to pair.</span></h2>
+    <p>Print a pairing code over SSH and scan it with your phone. From then on, only your phone and your server can read what they send each other.</p>
+    <button type="button" class="button" id="connect"><span>See them connect</span></button>
+    <ul class="dots"><li><i data-icon="server"></i>Your server</li><li><i data-icon="phone"></i>Your phone</li><li><i data-icon="key"></i>Your AI</li><li><i data-icon="lock"></i>Encrypted</li><li><i data-icon="tick"></i>Asks first</li></ul>
+  </div>
+</section>
+
+<section class="how" id="how" aria-labelledby="how-title">
+  <h2 id="how-title"><span>How it works:</span> <span>three steps.</span></h2>
+  <ol class="stairs">
+    <li><i data-loader="pixels" data-label="Installing" aria-hidden="true"></i><h3>Install {{name}}</h3><p>Connect to your server over SSH and copy the commands from the guide. {{name}} runs as a systemd service or in Docker.{{soon}}</p></li>
+    <li><i data-loader="bee" data-label="Connecting" aria-hidden="true"></i><h3>Scan the QR code</h3><p>{{name}} prints it in your terminal. Scan it with your phone, and the app opens in the browser.</p></li>
+    <li><i data-loader="run" data-label="Checking" aria-hidden="true"></i><h3>Choose your AI</h3><p>{{name}} does the work, the AI does the thinking. With a service such as DeepSeek that happens on their servers, and you paste an API key. Or run one with Ollama, which needs about <a href="guide.html#strong">16 GB of memory</a>.</p></li>
+  </ol>
+  <a class="button quiet" href="guide.html">Open the guide</a>
+</section>
+
+<section class="can" id="abilities" aria-labelledby="abilities-title">
+  <div class="head"><h2 id="abilities-title"><span>What you can</span> <span>ask it to do.</span></h2><p>Write it in your own words. On your phone, under Connections, you choose what {{name}} may use. You can take it back at any time.</p></div>
+  {{abilities}}
+  <p class="tiny">These are examples. So far all of it ran only in our own tests, with simulated services. <a href="guide.html#today">See what works today</a>.</p>
+</section>
+
+<section class="runs" id="runs" aria-labelledby="runs-title">
+  <div class="head"><h2 id="runs-title"><span>Run it on</span> <span>compute you own.</span></h2><p>{{name}} is self-hosted. It runs on your server, not on ours. Your other machines can join it.</p></div>
+  <ul class="shelf">
+    <li><i data-thing="cloud" aria-hidden="true"></i><h3>A VPS</h3><p>A Linux VPS with systemd or Docker. {{name}} runs as a service and comes back after a restart.</p></li>
+    <li><i data-thing="server" aria-hidden="true"></i><h3>A home server</h3><p>Or a mini PC, a NAS or a Raspberry Pi. It also reaches your home lab in your own network.</p></li>
+    <li><i data-thing="laptop" aria-hidden="true"></i><h3>Your own PC</h3><p>Linux or Mac, and Windows later. {{name}} works while the PC is on.</p></li>
+  </ul>
+  <p class="tiny later"><em class="tag">Planned</em> {{name}} on our servers, for people who do not want to run their own.</p>
+  <p class="tiny">{{tried}}</p>
+</section>
+
+<section class="runs gets" id="get" aria-labelledby="get-title">
+  <div class="head"><h2 id="get-title"><span>Get {{name}}</span> <span>with git clone.</span></h2><p>Clone the code and start it from its folder. You need Git and Node.js 22.18 or newer. The <a href="guide.html#install">guide</a> takes you through it.</p></div>
+  <div class="code"><pre tabindex="0"><code><span>git clone {{repo}} {{slug}}</span>
+<span>cd {{slug}}</span>
+<span>npm install</span>
+<span>npm start</span></code></pre><button type="button" class="button small">Copy</button></div>
+  <ul class="systems two">
+    <li><i data-thing="linux" aria-hidden="true"></i><h3>Linux</h3><p>On a VPS or a home server, {{name}} can run all the time, with systemd or Docker. The <a href="guide.html#install">guide</a> has the commands for it.</p></li>
+    <li><i data-thing="mac" aria-hidden="true"></i><h3>Mac</h3><p>The same four lines start it <a href="guide.html#pc">in the terminal</a>. {{name}} runs until you close it.</p></li>
+  </ul>
+  <p class="tiny later"><em class="tag">Coming later</em> Apps for Windows, Linux, Mac, iPhone and Android.</p>
+  <p class="tiny">This is an early version. So far it has run only on Linux, in our own tests.</p>
+</section>
+
+<section class="safe" id="security" aria-labelledby="security-title">
+  <div class="stand"><h2 id="security-title"><span>Security:</span> <span>Your agent.</span> <span>Your data.</span></h2>
+  <i data-thing="safe" aria-hidden="true"></i></div>
+  <div class="facts">
+    <div><h3>Kept on your server</h3><p>Your chats, what {{name}} remembers and your API key stay there. We have no copy.</p></div>
+    <div><h3>Messages are encrypted</h3><p>Only your phone and your server can read what they send each other. You reach it over your own domain with HTTPS or over a private network.</p></div>
+    <div><h3>Your AI sees what it needs</h3><p>With a service such as DeepSeek, the thinking happens on their servers. They get your question and, for example, the text of a log. Want to own the AI too? Run one on your own server with Ollama.</p></div>
+    <div><h3>Risky things wait for your yes</h3><p>Your phone shows the exact command. These rules are in the program, not in the AI.{{rules}}</p></div>
+    <div><p>{{name}} is new. {{checked}} <a href="guide.html#private">More about privacy</a>.</p></div>
+  </div>
+</section>
+
+<section class="pricing" id="pricing" aria-labelledby="pricing-title">
+  <h2 id="pricing-title"><span>Pricing:</span> <span>{{name}} is free.</span></h2>
+  <ul class="bill">
+    <li><i data-mark="beeko" aria-hidden="true"></i><h3>{{name}}</h3><b>Free</b><p>Everything it can do. No account with us, no subscription.</p></li>
+    <li><i data-mark="key" aria-hidden="true"></i><h3>An AI service, such as DeepSeek</h3><b>You pay them</b><p>You put money on your account there, and each answer uses a little of it. See <a href="https://api-docs.deepseek.com/quick_start/pricing">DeepSeek’s prices</a>.</p></li>
+    <li><i data-mark="server" aria-hidden="true"></i><h3>An AI on your own server</h3><b>Free</b><p>With Ollama. It needs about <a href="guide.html#strong">16 GB of memory</a>.</p></li>
+    <li class="later"><i data-mark="beeko" aria-hidden="true"></i><h3>{{name}} on our servers</h3><b>Planned</b><p>There is no price yet.</p></li>
+  </ul>
+  <p class="tiny">You also pay for your VPS. {{name}} does not show what the AI has cost: your AI service shows it on its website.</p>
+</section>
+
+<section class="compared" id="compared" aria-labelledby="compared-title">
+  <h2 id="compared-title"><span>Compared:</span> <span>three agents.</span></h2>
+  {{compared}}
+  <p class="tiny">Claude Duet has more apps ready to connect and can buy things for you. OpenClaw also answers in more than twenty chat apps and has a shop for skills. {{name}} has none of that. We read their own pages and documents in December 2026 and did not try them.</p>
+</section>
+
+<section class="asked" id="questions" aria-labelledby="questions-title">
+  <h2 id="questions-title"><span>Questions</span></h2>
+  <div>
+    <details open><summary>What is a self-hosted agent?</summary><p>An agent does jobs for you, it does not only talk. Self-hosted means it runs on your server, not on ours.</p></details>
+    <details><summary>Can I run it on a VPS with a public address?</summary><p>Yes, but not without protection. Use your own domain with HTTPS behind a reverse proxy, or a private network such as Tailscale, WireGuard or OpenVPN. {{name}} never hands out an unprotected link to a public address.</p></details>
+    <details><summary>Does it need root?</summary><p>Only to install it. It then runs as a user of its own, without root rights and without sudo. You name the services it may restart, and your phone still asks each time, except for what you approved in a standing order.</p></details>
+    <details><summary>What if my server is offline?</summary><p>The app says so. What you write waits on your phone and is sent when the server is back. Reminders can then come late.</p></details>
+    <details><summary>Can one app control several servers?</summary><p>Yes. Your other servers and PCs join the first one. You install {{name}} there and type a line that your phone shows. Each decides itself what {{name}} may do there, and at first it only looks.</p></details>
+    <details><summary>Do I have to install an app?</summary><p>No. The app opens in your phone’s browser. Versions for Android and iPhone are planned.</p></details>
+    <details><summary>What do I need for search, mail and calls?</summary><p>
+      For search: nothing with DuckDuckGo, a key from Brave, or your own SearXNG.
+      For the browser: a server with about 2 GB of memory.
+      For mail and calendar: an app password from your provider.
+      For calls: a number at Twilio, which you pay, a domain with HTTPS and a server with 2 GB of memory.
+      {{name}} does not call Canada, or mobile phones in the United States. There you call from your own phone.
+      You set all of it up on your phone.</p></details>
+    <details><summary>Who sees my passwords?</summary><p>Your server keeps the ones for mail, calendar and other services in a private file. On a website you type the password yourself, and {{name}} does not keep it. Your AI gets none of them.</p></details>
+    <details><summary>What can it not do?</summary><p>
+      It cannot pay for anything.
+      It does not work with Outlook and Google Calendar yet.
+      On Windows and on a Mac it does not click and type in programs yet.
+      You cannot write to it in WhatsApp or Telegram, because it has an app of its own.</p></details>
+  </div>
+</section>
+
+<section class="end" id="end"><h2><span>What will you</span> <span>ask first?</span></h2><p class="actions"><a class="button" href="guide.html">Get started free</a><a class="button quiet" href="{{demo}}">Try the demo</a></p>
+  {{foot}}</section>
+</main>
+<script src="site.js" type="module"></script>
+</body>
+</html>

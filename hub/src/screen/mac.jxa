@@ -1,0 +1,270 @@
+// What only a program on a Mac can do: read the windows of other programs through the accessibility of macOS, press their parts, move the mouse and press keys. mac.js decides what is done.
+// osascript runs this as JavaScript with the bridge to macOS. It gets one line of JSON for each question and gives one back. "rest" holds what came in after this code.
+/* global $, ObjC, Ref, delay, rest */
+(() => {
+  ObjC.import('Cocoa');
+  for (const [name, back, takes] of [
+    ['AXIsProcessTrustedWithOptions', 'bool', ['id']], ['AXUIElementCreateApplication', 'id', ['int']], ['AXUIElementCreateSystemWide', 'id', []], ['AXUIElementCopyAttributeValue', 'int', ['id', 'id', 'id*']], ['AXUIElementCopyMultipleAttributeValues', 'int', ['id', 'id', 'int', 'id*']],
+    ['AXUIElementCopyActionNames', 'int', ['id', 'id*']], ['AXUIElementSetAttributeValue', 'int', ['id', 'id', 'id']], ['AXUIElementPerformAction', 'int', ['id', 'id']], ['AXUIElementCopyElementAtPosition', 'int', ['id', 'float', 'float', 'id*']], ['AXUIElementGetPid', 'int', ['id', 'int*']], // Once a pointer that is not there is read, this whole program is gone. So nothing is read before the answer was 0.
+    ['AXUIElementSetMessagingTimeout', 'int', ['id', 'float']], ['AXValueCreate', 'id', ['unsigned int', 'void*']], ['malloc', 'void*', ['int']], ['free', 'void', ['void*']], ['memset', 'void*', ['void*', 'int', 'int']], ['poll', 'int', ['void*', 'unsigned int', 'int']], ['getuid', 'unsigned int', []],
+  ]) ObjC.bindFunction(name, [back, takes]);
+
+  const MOST = 1500, DEEP = 45, BELOW = 400, LONG_MS = 6000, SECOND = 1000;
+  const NAMES = ['AXRole', 'AXSubrole', 'AXTitle', 'AXDescription', 'AXHelp', 'AXPlaceholderValue', 'AXValue', 'AXEnabled', 'AXFocused', 'AXSelected', 'AXExpanded', 'AXMinValue', 'AXMaxValue', 'AXFrame', 'AXURL', 'AXModal', 'AXIdentifier'];
+  const ALL = $(NAMES), wide = $.AXUIElementCreateSystemWide(), out = $.NSFileHandle.fileHandleWithStandardOutput, input = $.NSFileHandle.fileHandleWithStandardInput;
+  let told = 0, notice = null;
+
+  // ---- One line for each question and one for each answer ----
+
+  const say = (value) => { told = Date.now(); out.writeData($(`${JSON.stringify(value).replace(/[\u007f-\uffff]/g, (sign) => `\\u${sign.charCodeAt(0).toString(16).padStart(4, '0')}`)}\n`).dataUsingEncoding(4)); };
+  /** Whether a question is there already. So this program can also look after its notice. */
+  const isAsked = (() => { const look = $.malloc(8); return () => { $.memset(look, 0, 8); look[4] = 1; return $.poll(look, 1, 0) > 0; }; })();
+
+  // ---- Reading ----
+
+  /** What is not there has a value too: one that only says so. */
+  const plain = (value) => { try { const text = ObjC.unwrap(value); return typeof text === 'string' || typeof text === 'number' || typeof text === 'boolean' ? text : undefined; } catch { return undefined; } };
+  /** macOS says yes as true or as 1. */
+  const yes = (value) => value === true || value === 1, no = (value) => value === false || value === 0;
+  /** Something that a program may not have. */
+  const maybe = (read) => { try { return plain(read()) ?? ''; } catch { return ''; } };
+  const get = (it, name) => { const back = Ref(); return $.AXUIElementCopyAttributeValue(it, $(name), back) === 0 ? back[0] : undefined; };
+  const rowOf = (value) => { const row = value === undefined ? undefined : ObjC.unwrap(value); return Array.isArray(row) ? row : []; };
+  const listOf = (it, name) => rowOf(get(it, name));
+  const set = (it, name, value) => $.AXUIElementSetAttributeValue(it, $(name), value) === 0;
+  const doIt = (it, name) => $.AXUIElementPerformAction(it, $(name)) === 0;
+  const actionsOf = (it) => { const back = Ref(); return $.AXUIElementCopyActionNames(it, back) === 0 ? rowOf(back[0]).map(plain) : []; };
+  const pidOf = (it) => { const said = /pid=(\d+)/.exec(maybe(() => it.description)); if (said) return Number(said[1]); const back = Ref(); return $.AXUIElementGetPid(it, back) === 0 ? Number(back[0]) : 0; };
+  /** A place is a value that only its description tells without touching memory: {value = x:10.0 y:20.0 w:30.0 h:40.0 type = kAXValueCGRectType}. */
+  const frameOf = (value) => { const [, x, y, width, height] = /x:(-?[\d.]+) y:(-?[\d.]+) w:(-?[\d.]+) h:(-?[\d.]+)/.exec(value === undefined ? '' : ObjC.unwrap(value.description)) ?? []; return x === undefined ? { x: 0, y: 0, width: 0, height: 0 } : { x: Number(x), y: Number(y), width: Number(width), height: Number(height) }; };
+
+  /** macOS gives a new handle each time, so the same part is found again by asking whether it is equal. */
+  const known = new Map();
+  let count = 0;
+  const idOf = (it) => {
+    const key = `${pidOf(it)}.${it.hash}`;
+    if (known.size > 20_000) known.clear();
+    const row = known.get(key) ?? known.set(key, []).get(key), old = row.find((one) => one.it.isEqual(it));
+    if (old) return old.id;
+    const id = `${key}#${++count}`;
+    row.push({ id, it });
+    return id;
+  };
+  const find = (id) => known.get(String(id).split('#')[0])?.find((one) => one.id === id)?.it;
+
+  const PRESSED = new Set(['AXButton', 'AXCheckBox', 'AXRadioButton', 'AXPopUpButton', 'AXMenuButton', 'AXMenuItem', 'AXMenuBarItem', 'AXLink', 'AXDisclosureTriangle']), ASKED = new Set(['AXImage', 'AXCell', 'AXRow', 'AXGroup']);
+  function nodeOf(it, deep) {
+    const back = Ref();
+    if ($.AXUIElementCopyMultipleAttributeValues(it, ALL, 0, back) !== 0) return null;
+    const row = rowOf(back[0]), at = Object.fromEntries(NAMES.map((name, i) => [name, row[i]])), is = (name) => plain(at[name]), type = is('AXRole');
+    if (!type) return null;
+    const sub = is('AXSubrole'), secret = sub === 'AXSecureTextField', value = is('AXValue'), isText = /^AX(?:TextField|TextArea|ComboBox|SearchField)$/.test(type), named = Boolean(is('AXTitle') || is('AXDescription'));
+    const can = [PRESSED.has(type) && 'press', type === 'AXRow' && 'select', isText && !secret && 'fill', /^AX(?:Slider|Incrementor)$/.test(type) && 'number', ASKED.has(type) && type !== 'AXRow' && named && actionsOf(it).includes('AXPress') && 'press'].filter(Boolean);
+    const label = named || !isText ? undefined : plain(get(get(it, 'AXTitleUIElement') ?? wide, 'AXValue')), url = type === 'AXWebArea' && at.AXURL !== undefined ? plain(at.AXURL.absoluteString) : undefined;
+    return {
+      id: idOf(it), deep, type, sub, name: is('AXTitle') || is('AXDescription') || label, mark: is('AXIdentifier'), about: is('AXPlaceholderValue') || is('AXHelp'), text: secret || typeof value !== 'string' ? undefined : value.slice(0, 400), length: typeof value === 'string' ? value.length : undefined,
+      off: no(is('AXEnabled')), focused: yes(is('AXFocused')), selected: yes(is('AXSelected')), on: /^AX(?:CheckBox|RadioButton)$/.test(type) ? yes(value) : undefined, open: yes(is('AXExpanded')), secret, lines: type === 'AXTextArea', can, url,
+      now: typeof value === 'number' ? value : undefined, least: is('AXMinValue'), most: is('AXMaxValue'), ...frameOf(at.AXFrame), isModal: yes(is('AXModal')),
+    };
+  }
+  const isOut = (one, all) => one.width > 0 && (one.y >= all.y + all.height || one.y + one.height <= all.y || one.x >= all.x + all.width || one.x + one.width <= all.x);
+  /** Long lists tell which of their rows can be seen. */
+  const below = (it, type) => { const seen = /^AX(?:Table|Outline|List)$/.test(type) ? [listOf(it, 'AXVisibleRows'), listOf(it, 'AXVisibleChildren')].find((row) => row.length) : undefined; return seen ?? listOf(it, 'AXChildren'); };
+
+  /** The windows of a program. A question that hangs on a window is a window of its own. */
+  function look(pid) {
+    const app = $.AXUIElementCreateApplication(pid), end = Date.now() + LONG_MS, windows = [];
+    $.AXUIElementSetMessagingTimeout(app, 1.5);
+    set(app, 'AXManualAccessibility', $(true)); // Programs made with web pages say nothing until somebody asks for it.
+    const front = frontOf(app), walk = (it, deep, own, frame) => {
+      if (own.nodes.length >= MOST || deep > DEEP || Date.now() > end) { own.cut = true; return; }
+      const node = nodeOf(it, deep);
+      if (!node || (deep > 0 && isOut(node, frame))) return;
+      if (deep > 0 && node.type === 'AXSheet') { read(it, true); return; }
+      if (node.type === 'AXScrollArea' && get(it, 'AXVerticalScrollBar') !== undefined) own.scrolls = true;
+      if (node.type === 'AXScrollBar') return;
+      own.nodes.push(node);
+      const isShut = (node.type === 'AXMenuBarItem' || node.type === 'AXMenuItem') && !node.selected, rows = isShut ? [] : below(it, node.type); // The rows of a menu are there before it is open.
+      if (rows.length > BELOW) own.cut = true;
+      for (const one of rows.slice(0, BELOW)) walk(one, deep + 1, own, node.type === 'AXWindow' || node.type === 'AXSheet' ? node : frame);
+    };
+    const read = (it, isModal = false) => {
+      const id = idOf(it), own = { id, title: plain(get(it, 'AXTitle')) ?? '', isActive: id === front, isModal, scrolls: false, cut: false, nodes: [] };
+      windows.push(own);
+      walk(it, 0, own, { x: -1e6, y: -1e6, width: 2e6, height: 2e6 });
+      own.isModal = isModal || Boolean(own.nodes[0]?.isModal);
+      return own;
+    };
+    for (const it of listOf(app, 'AXWindows')) if (!yes(plain(get(it, 'AXMinimized')))) read(it);
+    const bar = get(app, 'AXMenuBar'), active = windows.find(({ isActive }) => isActive);
+    if (bar !== undefined && active) for (const it of listOf(bar, 'AXChildren').slice(1)) walk(it, 1, active, { x: -1e6, y: -1e6, width: 2e6, height: 2e6 }); // Without the Apple menu: it belongs to the machine and not to the program.
+    return windows;
+  }
+  /** The window that has the keys, or the question that hangs on it. */
+  function frontOf(app) {
+    let it = get(app, 'AXFocusedWindow');
+    for (let sheet = it; sheet !== undefined; ) { it = sheet; sheet = listOf(it, 'AXChildren').find((one) => plain(get(one, 'AXRole')) === 'AXSheet'); }
+    return it === undefined ? undefined : idOf(it);
+  }
+  const frontApp = () => { const it = get(wide, 'AXFocusedApplication'); return it === undefined ? Number($.NSWorkspace.sharedWorkspace.frontmostApplication.processIdentifier) : pidOf(it); };
+  function front() { const pid = frontApp(); return pid ? { pid, id: frontOf($.AXUIElementCreateApplication(pid)) } : null; }
+
+  function programs() {
+    const shown = new Map(); // On screen, without the desktop.
+    for (const one of ObjC.deepUnwrap(ObjC.castRefToObject($.CGWindowListCopyWindowInfo(1 | 16, 0))) ?? []) if (one.kCGWindowLayer === 0 && !shown.has(one.kCGWindowOwnerPID)) shown.set(one.kCGWindowOwnerPID, one.kCGWindowNumber);
+    return ObjC.unwrap($.NSWorkspace.sharedWorkspace.runningApplications).filter((app) => shown.has(Number(app.processIdentifier))).map((app) => {
+      const pid = Number(app.processIdentifier), about = maybe(() => app.localizedName);
+      return { id: String(shown.get(pid)), pid, started: maybe(() => app.launchDate.description), title: about, exe: maybe(() => app.executableURL.path), about, bundle: maybe(() => app.bundleIdentifier), mine: true };
+    });
+  }
+
+  // ---- Doing something without the mouse ----
+
+  /** From here on so many signs. macOS wants two whole numbers of eight bytes in its memory. */
+  function range(from, length) {
+    const at = $.malloc(16);
+    $.memset(at, 0, 16);
+    [from, length].forEach((number, i) => { for (let byte = 0, left = number; byte < 6; byte++, left = Math.floor(left / 256)) at[i * 8 + byte] = left % 256; });
+    const value = $.AXValueCreate(4, at);
+    $.free(at);
+    return value;
+  }
+  const focus = (it) => { set(it, 'AXFocused', $(true)); for (let i = 0; i < 10; i++) { if (yes(plain(get(it, 'AXFocused')))) return true; delay(0.03); } return false; };
+  /** As if it was typed, so that the program hears of it. all: in place of what stands there. */
+  const write = (it, text, all) => { const long = String(plain(get(it, 'AXValue')) ?? '').length; return focus(it) && set(it, 'AXSelectedTextRange', range(all ? 0 : long, all ? long : 0)) && set(it, 'AXSelectedText', $(text)); };
+  function act({ it: id, how, text, value }) {
+    const it = find(id);
+    if (!it) return false;
+    if (how === 'press') return doIt(it, 'AXPress');
+    if (how === 'select') return set(it, 'AXSelected', $(true));
+    if (how === 'focus') return focus(it);
+    if (how === 'number') return set(it, 'AXValue', $(value));
+    if (how === 'add') return write(it, text, false);
+    if (how === 'fill') return plain(get(it, 'AXSubrole')) !== 'AXSecureTextField' && (write(it, text, true) || set(it, 'AXValue', $(text)));
+    return false;
+  }
+  function scroll({ it: id, window, down }) {
+    const bars = [], seek = (it, deep) => { const bar = get(it, 'AXVerticalScrollBar'); if (bar !== undefined) bars.push(bar); if (!bars.length && deep < 12) for (const one of listOf(it, 'AXChildren').slice(0, 60)) seek(one, deep + 1); };
+    for (let it = id && find(id), up = 0; it && !bars.length && up < 20; up++, it = get(it, 'AXParent')) { const bar = get(it, 'AXVerticalScrollBar'); if (bar !== undefined) bars.push(bar); }
+    if (!bars.length && find(window)) seek(find(window), 0);
+    const now = bars.length ? plain(get(bars[0], 'AXValue')) : undefined;
+    return typeof now === 'number' && set(bars[0], 'AXValue', $(Math.max(0, Math.min(1, now + (down ? 0.15 : -0.15)))));
+  }
+  function raise({ pid, window }) {
+    const app = $.AXUIElementCreateApplication(pid), it = find(window);
+    if (it) { set(it, 'AXMain', $(true)); doIt(it, 'AXRaise'); }
+    return set(app, 'AXFrontmost', $(true)) ? 'did' : 'lost';
+  }
+  /** A key with Command is a row in a menu. Pressed there it is the right one on every keyboard. */
+  function menuKey({ pid, sign, held }) {
+    const wanted = held.includes('shift') ? 1 : 0, seek = (it, deep) => {
+      for (const one of listOf(it, 'AXChildren').slice(deep ? 0 : 1, 120)) { // Without the Apple menu: there the Mac is locked and switched off.
+        const letter = plain(get(one, 'AXMenuItemCmdChar'));
+        if (letter && letter.toLowerCase() === sign && plain(get(one, 'AXMenuItemCmdModifiers')) === wanted) return one;
+        const inside = deep < 5 ? seek(one, deep + 1) : undefined;
+        if (inside) return inside;
+      }
+      return undefined;
+    }, bar = get($.AXUIElementCreateApplication(pid), 'AXMenuBar'), one = bar === undefined ? undefined : seek(bar, 0);
+    if (!one || no(plain(get(one, 'AXEnabled')))) return 'none';
+    if (frontApp() !== pid) return 'lost';
+    return doIt(one, 'AXPress') ? 'did' : 'none';
+  }
+
+  // ---- Mouse and keys ----
+
+  const mouse = () => { const { x, y } = $.CGEventGetLocation($.CGEventCreate($())); return { x: Number(x), y: Number(y) }; }, isNear = (one, other) => Math.abs(one.x - other.x) + Math.abs(one.y - other.y) <= 3;
+  const send = (event) => $.CGEventPost(0, event);
+  /** Goes there like a hand, so that the person sees what comes. When they move the mouse meanwhile, it stops. */
+  function glide({ x, y }) {
+    const from = mouse(), steps = Math.max(1, Math.round(Math.min(300, Math.hypot(x - from.x, y - from.y)) / 16));
+    let last = from;
+    for (let n = 1; n <= steps; n++) {
+      if (!isNear(mouse(), last)) return 'moved';
+      const part = 1 - (1 - n / steps) ** 3;
+      last = { x: Math.round(from.x + (x - from.x) * part), y: Math.round(from.y + (y - from.y) * part) };
+      send($.CGEventCreateMouseEvent($(), 5, last, 0));
+      delay(0.016);
+    }
+    return 'did';
+  }
+  const at = ({ x, y }) => { const back = Ref(); return $.AXUIElementCopyElementAtPosition(wide, x, y, back) === 0 ? back[0] : undefined; };
+  function isAt({ it: id, x, y }) {
+    const wanted = find(id);
+    for (let one = at({ x, y }), up = 0; one !== undefined && wanted && up < 8; up++, one = get(one, 'AXParent')) if (one.isEqual(wanted)) return true;
+    return false;
+  }
+  function click({ x, y, pid }) {
+    if (!isNear(mouse(), { x, y })) return 'moved';
+    const there = at({ x, y });
+    if (frontApp() !== pid || there === undefined || pidOf(there) !== pid) return 'lost';
+    for (const what of [1, 2]) send($.CGEventCreateMouseEvent($(), what, { x, y }, 0));
+    return 'did';
+  }
+  const FLAGS = { shift: 0x20000, ctrl: 0x40000, alt: 0x80000, cmd: 0x100000 };
+  function keys({ held, key, pid }) {
+    if (frontApp() !== pid) return 'lost';
+    const flags = held.reduce((all, name) => all | FLAGS[name], 0);
+    for (const down of [true, false]) { const event = $.CGEventCreateKeyboardEvent($(), key, down); $.CGEventSetFlags(event, flags); send(event); }
+    return 'did';
+  }
+  /** So many milliseconds nobody has touched mouse or keys. */
+  const idle = () => Math.round($.CGEventSourceSecondsSinceLastEventType(1, 0xffffffff) * SECOND);
+
+  // ---- The notice ----
+
+  function show({ x, y, width, height, picture }) {
+    hide();
+    const image = $.NSImage.alloc.initWithData($.NSData.alloc.initWithBase64EncodedStringOptions(picture, 0)), size = { width, height };
+    image.size = size;
+    const view = $.NSImageView.alloc.initWithFrame({ origin: { x: 0, y: 0 }, size }), panel = $.NSPanel.alloc.initWithContentRectStyleMaskBackingDefer({ origin: { x, y: high() - y - height }, size }, 128, 2, false); // It never takes the keys from another window.
+    view.image = image;
+    Object.assign(panel, { contentView: view, opaque: false, backgroundColor: $.NSColor.clearColor, hasShadow: true, level: 25, collectionBehavior: 1 | 16 | 256, hidesOnDeactivate: false, releasedWhenClosed: false });
+    panel.orderFrontRegardless;
+    notice = panel;
+    return true;
+  }
+  /** Windows count from the bottom of the first screen, everything else counts from its top. */
+  const high = () => Number(ObjC.unwrap($.NSScreen.screens)[0].frame.size.height);
+  function move({ x, y }) { if (!notice) return false; notice.setFrameOrigin({ x, y: high() - y - notice.frame.size.height }); return true; }
+  function hide() { if (!notice) return false; notice.close; notice = null; return true; }
+
+  // ---- What it is asked ----
+
+  /** prompt: macOS itself asks at the screen, and puts this program into its list. */
+  const isTrusted = (prompt) => Boolean($.AXIsProcessTrustedWithOptions($({ AXTrustedCheckOptionPrompt: Boolean(prompt) })));
+  function hello({ prompt }) {
+    const app = $.NSApplication.sharedApplication, [first] = ObjC.unwrap($.NSScreen.screens), all = ObjC.unwrap($.NSScreen.screens).map(({ frame: { origin, size } }) => ({ left: Number(origin.x), top: high() - Number(origin.y) - Number(size.height), width: Number(size.width), height: Number(size.height) }));
+    app.setActivationPolicy(1); // Without a picture in the Dock.
+    app.finishLaunching;
+    $.AXUIElementSetMessagingTimeout(wide, 1.5);
+    const left = Math.min(...all.map((one) => one.left)), top = Math.min(...all.map((one) => one.top)), free = first.visibleFrame;
+    return {
+      trusted: isTrusted(prompt), left, top, width: Math.max(...all.map((one) => one.left + one.width)) - left, height: Math.max(...all.map((one) => one.top + one.height)) - top, scale: Number(first.backingScaleFactor),
+      area: [Number(free.origin.x), high() - Number(free.origin.y) - Number(free.size.height), Number(free.size.width), Number(free.size.height)], system: `macOS ${ObjC.unwrap($.NSProcessInfo.processInfo.operatingSystemVersionString)}`,
+    };
+  }
+  const answers = {
+    hello, windows: programs, front, look: ({ pid }) => look(pid), node: ({ it }) => { const one = find(it); return (one && nodeOf(one, 1)) || null; },
+    text: ({ it }) => { const one = find(it), value = one && plain(get(one, 'AXSubrole')) !== 'AXSecureTextField' ? plain(get(one, 'AXValue')) : undefined; return typeof value === 'string' ? value : null; },
+    do: act, scroll, raise, isAt, glide, click, keys, menuKey, idle, show, move, hide,
+  };
+  function answer(line) {
+    const asked = JSON.parse(line);
+    try { say({ id: asked.id, ok: answers[asked.does](asked) ?? null }); } catch (error) { say({ id: asked.id, wrong: String(error?.message ?? error) }); }
+  }
+
+  /** Between two questions it lets the notice live, and hears whether somebody presses Stop on it. */
+  function live() {
+    const app = $.NSApplication.sharedApplication, event = app.nextEventMatchingMaskUntilDateInModeDequeue(0x7fffffff, $.NSDate.dateWithTimeIntervalSinceNow(0.01), 'kCFRunLoopDefaultMode', true);
+    if (event.isNil?.() === false) { if (notice && Number(event.type) === 1 && event.window?.isEqual?.(notice)) say({ event: 'stop' }); app.sendEvent(event); }
+    if (Date.now() - told > SECOND) say({ event: 'alive' });
+  }
+  for (;;) {
+    for (let end; (end = rest.indexOf('\n')) >= 0; ) { const line = rest.slice(0, end); rest = rest.slice(end + 1); if (line.trim()) answer(line); }
+    if (!isAsked()) { live(); continue; }
+    const data = input.availableData;
+    if (!Number(data.length)) return; // Whoever asked is gone.
+    rest += ObjC.unwrap($.NSString.alloc.initWithDataEncoding(data, 4));
+  }
+})();

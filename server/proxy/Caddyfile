@@ -1,0 +1,6 @@
+# Beeko behind Caddy, which also gets the certificate. It belongs to this setting:
+#   sudo sh server/install.sh --url https://beeko.example.com
+# Beeko needs a name of its own. Under a path of another website, that website could read the key of your phone.
+beeko.example.com {
+	reverse_proxy 127.0.0.1:4747
+}

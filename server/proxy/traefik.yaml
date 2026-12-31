@@ -1,0 +1,18 @@
+# Beeko behind Traefik, as a file for its file provider. It belongs to this setting:
+#   sudo sh server/install.sh --url https://beeko.example.com
+# Beeko needs a name of its own. Under a path of another website, that website could read the key of your phone.
+# websecure and letsencrypt are the names of your entry point and your certificate resolver.
+http:
+  routers:
+    beeko:
+      rule: Host(`beeko.example.com`)
+      entryPoints: [websecure]
+      service: beeko
+      tls: { certResolver: letsencrypt }
+  services:
+    beeko:
+      loadBalancer:
+        servers:
+          # Traefik in a container cannot reach this address. Then Beeko must listen on one that the container reaches, and trust it:
+          # BEEKO_LISTEN=172.17.0.1 and BEEKO_PROXY=172.17.0.0/16 in /etc/beeko.env, and that address here.
+          - url: http://127.0.0.1:4747

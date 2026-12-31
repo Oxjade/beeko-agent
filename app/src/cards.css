@@ -1,0 +1,127 @@
+/* Permission cards and questions, and the bar that leads back to one. The sheet itself is in app.css and pages.css. */
+
+/* While something is asked it lies over everything, also over the voice panel. Only what opened later lies over it, because that is
+   what the person has to answer first. Notes move out of its way. */
+.app .place:has(.asking), .app .place:has(.asking) ~ .place { z-index: 25; }
+.app .toasts.high { inset: calc(env(safe-area-inset-top, 0px) + 12px) 0 auto; transform: none; animation: note-high .35s both; } @keyframes note-high { from { opacity: 0; } }
+.app .toasts.high { transition: translate .45s cubic-bezier(.2, 1, .4, 1); } .app:not(.wide-screen, :has(:is(.asking, .sheet):not([inert]))) .toasts.high { translate: 0 62px; }
+/* On the first screen Beeko has that place, and it is drawn over the notes. So when the card goes, the note comes again where notes are. */
+.app[data-place=home]:not(.wide-screen, :has(.asking:not([inert]), .calling)) .toasts.high { inset: auto 0 calc(env(safe-area-inset-bottom, 0px) + 20px); transform: translateY(-82px); translate: none; animation: note-low .35s .2s both; } @keyframes note-low { from { opacity: 0; } }
+.app.wide-screen .toasts.high { position: fixed; inset: auto auto 28px 24px; width: min(42vw, 420px); padding: 0; }
+
+.app .over > .asking { padding-top: 26px; background: none; box-shadow: none; gap: 0; max-height: calc(100% - env(safe-area-inset-top, 0px) - 112px); }
+.app .asking::before { content: ""; position: absolute; inset: 0 0 -100vh; z-index: -1; border-radius: 34px 34px 0 0; background: linear-gradient(#15131a, #0e0d11 90px); box-shadow: inset 0 1px #ffffff2b, 0 -26px 60px #000a; }
+.app .over > .asking::after { content: none; }
+/* The cards behind this one */
+.app .card-behind { position: absolute; z-index: -2; top: 0; left: 16px; right: 16px; height: 60px; border-radius: 30px 30px 0 0; background: #1b1820; box-shadow: inset 0 1px #ffffff26; transition: transform .5s cubic-bezier(.2, 1.3, .4, 1); } .app .card-behind.card-two { z-index: -3; left: 34px; right: 34px; background: #131117; }
+.app .asking:is([data-behind="1"], [data-behind="2"]) .card-behind { transform: translateY(-9px); } .app .asking[data-behind="2"] .card-behind.card-two { transform: translateY(-17px); }
+
+.app .perch:has(+ .asking) { transform-origin: top; }
+.app .asking .body { gap: 16px; flex: 0 1 auto; }
+.app .asking .card-matter { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 14px; overflow: hidden; margin: 0 calc(-1 * var(--side)); padding: 0 var(--side) 2px; } .app .asking .card-matter.scroll { overflow-y: auto; min-height: 84px; }
+.app .asking .card-matter > * { flex: none; } .app .asking h2, .app .asking .card-detail { text-wrap: pretty; } .app .asking h2 { padding: 0; outline: none; overflow-wrap: anywhere; } .app .asking h2.card-much { font-size: 20px; line-height: 1.25; letter-spacing: -.02em; }
+.app .asking .card-matter.more-down { mask-image: linear-gradient(#000 calc(100% - 44px), #0000); } .app .asking .card-matter.more-up { mask-image: linear-gradient(#0000, #000 28px); } .app .asking .card-matter.more-down.more-up { mask-image: linear-gradient(#0000, #000 28px, #000 calc(100% - 44px), #0000); }
+
+/* Where it comes from, how long it waits, and which one it is */
+.app .asking .card-whence { display: flex; gap: 14px; font-size: 13px; line-height: 1.3; color: var(--soft); } .app .asking .card-whence b { font-weight: 450; color: var(--text); } .app .asking .card-whence > :first-child { overflow-wrap: anywhere; } .app .asking .card-whence .card-time { flex: none; } .app .asking .card-whence .card-count { flex: none; margin-left: auto; color: var(--text); font-variant-numeric: tabular-nums; } .app .asking .card-whence > :empty { display: none; } .app .asking .card-whence:not(:has(> :not(:empty))) { display: none; }
+
+/* Exactly what will happen */
+.app .asking .what { align-items: flex-start; gap: 12px; padding: 12px; flex: 0 1 auto; --pad: 12px; min-height: min(176px, max(72px, var(--tall, 48px) + 2 * var(--pad))); } .app .asking .what > * { flex: none; } .app .asking .what .exact { flex: 1; }
+.app .asking .exact { margin: 0; align-self: center; max-height: 100%; padding: 2px 4px 2px 0; border-radius: 0; background: none; box-shadow: none; color: var(--text); font: 400 15px/1.5 "Geist Mono", ui-monospace, monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0, "dlig" 0; unicode-bidi: isolate; tab-size: 2; -webkit-touch-callout: default; }
+.app .asking .exact.exact-talk { font: inherit; line-height: 1.42; font-feature-settings: normal; }
+.app .asking .exact:focus-visible { outline-offset: 6px; border-radius: 6px; }
+.app .asking .exact .exact-line { display: flex; overflow: clip; overflow-clip-margin: 1px; } .app .asking .exact .exact-code { flex: 1; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal; } .app .asking .exact .exact-number { flex: none; min-width: 2ch; margin-right: 1.2ch; text-align: right; font-style: normal; color: color-mix(in srgb, var(--soft) 80%, #0000); user-select: none; -webkit-user-select: none; }
+.app .asking .exact .exact-keep { white-space: pre; } .app .asking .exact .exact-dim { color: var(--soft); } .app .asking .exact .exact-asked { display: block; color: var(--text); padding-left: 2ch; word-break: break-all; } .app .asking .exact bdi { unicode-bidi: isolate; }
+.app :is(.asking, .card-bar) .exact-mark { font: 500 .82em/1.3 "Geist Mono", ui-monospace, monospace; padding: .08em .45em; margin: 0 .15em; border-radius: 6px; background: color-mix(in srgb, var(--apricot) 24%, #0000); color: color-mix(in srgb, var(--apricot) 70%, var(--text)); box-decoration-break: clone; -webkit-box-decoration-break: clone; white-space: normal; display: inline-block; max-width: 100%; } .app .asking .exact-mark.exact-gap { background: #ffffff17; color: var(--soft); }
+.app :is(.asking, .card-bar) .exact-odd { font-weight: inherit; text-decoration: underline 2px var(--apricot); text-underline-offset: 3px; }
+
+.app .asking .what:has(> .card-facts:not(.is-letter)) { flex: none; } .app .asking .what.exact-broad { --pad: 14px; padding: 14px 16px; } .app .asking .exact-broad > .tile { display: none; }
+.app .asking .exact.more-down { mask-image: linear-gradient(#000 calc(100% - 40px), #0000); } .app .asking .exact.more-up { mask-image: linear-gradient(#0000, #000 28px); } .app .asking .exact.more-down.more-up { mask-image: linear-gradient(#0000, #000 28px, #000 calc(100% - 40px), #0000); }
+
+/* The lines of a file: what leaves is quiet, what comes has the light */
+.app .asking .what.exact-lines { --pad: 8px; padding: 8px; min-height: min(176px, var(--tall, 48px) + 16px); } .app .asking .what .exact-change { padding: 0; border-radius: 14px; }
+.app .asking .exact-change .exact-line { padding: 2px 10px; } .app .asking .exact-change .exact-number { min-width: 1ch; } .app .asking .exact-change .exact-same { color: var(--soft); }
+.app .asking .exact-change .exact-out { color: var(--soft); background: #ffffff0b; } .app .asking .exact-change .exact-out .exact-code { text-decoration: line-through; text-decoration-color: #ffffff45; }
+.app .asking .exact-change .exact-in { background: color-mix(in srgb, var(--violet) 26%, #0000); } .app .asking .exact-change .exact-in .exact-number { color: var(--text); }
+.app .asking .exact-change .exact-top { border-top-left-radius: 9px; border-top-right-radius: 9px; } .app .asking .exact-change .exact-end { border-bottom-left-radius: 9px; border-bottom-right-radius: 9px; }
+.app .asking .exact-hush { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.app .asking .card-detail { color: var(--soft); overflow-wrap: anywhere; } .app .asking .card-note { font-size: 13px; line-height: 1.35; color: var(--soft); }
+.app .asking .card-scroll { display: none; } .app .asking .what:has(> .scroll) + .card-note .card-scroll { display: inline; }
+.app .asking .card-said { display: grid; gap: 3px; } .app .asking .card-said span { font-size: 13px; color: var(--soft); } .app .asking .card-said q { quotes: "\201c" "\201d"; overflow-wrap: anywhere; }
+.app .asking .warning { display: flex; gap: 10px; align-items: flex-start; overflow-wrap: anywhere; } .app .asking .warning .icon { flex: none; margin-top: 1px; color: var(--apricot); }
+/* The request behind the words of a card: folded when they say all of it */
+.app .asking .card-request { padding: 0 16px; background: #ffffff0d; } .app .asking .card-request summary small { display: block; font-size: 13px; line-height: 1.35; color: var(--soft); } .app .asking .card-request .what { padding: 0 0 4px; min-height: 0; background: none; box-shadow: none; } .app .asking .card-request[open] summary { box-shadow: inset 0 -1px #ffffff0f; } .app .asking .card-request > .card-note { padding-bottom: 12px; }
+
+/* Many facts: each name stands beside its words, so that the yes below them stays on a small phone. A line to copy keeps the whole width. */
+.app .asking .card-facts.is-tight:not(.is-letter) > div:not(:has(.copy-row)) { grid-template-columns: 92px 1fr; gap: 10px; align-items: baseline; padding: 8px 0; } .app .asking .card-facts.is-tight:not(.is-letter) > div:not(:has(.copy-row)) > dd { grid-column: 2; } .app .asking .card-facts.is-tight:not(.is-letter) > div:last-child { padding-bottom: 12px !important; } @media (max-width: 300px) { .app .asking .card-facts.is-tight:not(.is-letter) > div:not(:has(.copy-row)) { grid-template-columns: 1fr; gap: 3px; } .app .asking .card-facts.is-tight:not(.is-letter) > div:not(:has(.copy-row)) > dd { grid-column: 1; } }
+ .app .asking .exact-whole { white-space: nowrap; }
+
+/* The buttons */
+.app .asking .card-answers { display: grid; gap: 10px; } .app .asking .card-answers > .plain { margin-top: 0; } .app .asking .card-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: center; } .app .asking .card-pair .plain { margin: 0; } @media (max-width: 300px) { .app .asking .card-pair { grid-template-columns: 1fr; } }
+.app .asking .card-problem { color: color-mix(in srgb, var(--rose) 55%, var(--text)); line-height: 1.4; } .app .asking .card-problem:empty { display: none; } .app .asking .card-note.card-lock { display: flex; align-items: center; justify-content: center; gap: 7px; }
+.app .asking .card-main { display: grid; } .app .asking .card-main > * { grid-area: 1 / 1; } .app .asking .small { width: 100%; min-height: 50px; background: var(--raised); }
+.app .asking .card-yes { transition: transform .4s cubic-bezier(.2, 1.7, .4, 1), background .35s, box-shadow .6s, color .3s, opacity .25s; background: color-mix(in srgb, var(--violet) 42%, #0e0d11); box-shadow: 0 0 0 #8b3dff00; color: #ffffffb8; } .app .asking.is-ready .card-yes { background: var(--violet); box-shadow: 0 6px 38px color-mix(in srgb, var(--violet) 46%, #0000); color: #fff; }
+.app .asking .card-more { display: none; min-height: 58px; } .app .asking.is-unread .card-more { display: flex; } .app .asking.is-unread .card-yes { display: none; } .app .asking :is(.card-more, .card-yes) { animation: card-lit .35s ease-out; } .app .asking.is-unread .card-always { opacity: .45; }
+.app .asking.is-cut-off :is(.card-yes, .card-always, .card-option, .card-quick button) { background: var(--raised); box-shadow: none; color: var(--soft); } .app .asking.is-cut-off .card-no { opacity: .5; }
+.app .asking.is-chose .card-answers > :not(:has(.is-chosen), .is-chosen, .card-problem) { opacity: .35; transition: opacity .3s; }
+
+/* Held for one second: the light runs round it */
+.app .asking.is-grave .card-yes { touch-action: none; -webkit-touch-callout: none; background: color-mix(in srgb, var(--violet) 14%, #0e0d11); box-shadow: none; } .app .asking.is-grave.is-ready .card-yes { background: color-mix(in srgb, var(--violet) 26%, #0e0d11); }
+.app .asking.is-grave .card-yes:active { transform: none; } .app .asking.is-grave .card-yes.is-held { transform: scale(.975); }
+.app .asking.is-grave .card-yes::before { content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: var(--at, 0); background: radial-gradient(circle at var(--x, 50%) 50%, var(--violet), color-mix(in srgb, var(--violet) 55%, #0e0d11) 75%); } .app .asking.is-grave .card-yes > span { position: relative; }
+.app .asking .card-ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; } .app .asking .card-ring path { stroke-width: 2.5; stroke-linecap: round; } .app .asking .card-ring .rail { stroke: color-mix(in srgb, var(--violet) 55%, #0000); stroke-width: 1.5; transition: stroke .4s; } .app .asking.is-grave:not(.is-ready) .card-ring .rail { stroke: var(--line); } .app .asking .card-ring .haze { stroke-width: 9; filter: blur(7px); } .app .asking .card-ring .halo { stroke: var(--apricot); stroke-width: 15; filter: blur(8px); } .app .asking .card-ring .head { stroke-width: 5; }
+.app .asking.is-grave .card-yes.is-full { background: var(--violet); box-shadow: 0 0 60px color-mix(in srgb, var(--violet) 70%, #0000); }
+
+/* A question */
+.app .asking .card-options { display: grid; border-radius: 22px; background: var(--panel); overflow: hidden; } .app .asking .card-option { position: relative; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 12px 16px 12px 20px; background: none; text-align: start; transition: background .25s, color .25s; } .app .asking .card-option span { flex: 1; overflow-wrap: anywhere; } .app .asking .card-option i { flex: none; opacity: 0; transform: scale(.4); transition: opacity .2s, transform .45s cubic-bezier(.2, 1.7, .4, 1); }
+.app .asking .card-option + .card-option::before { content: ""; position: absolute; top: 0; left: 20px; right: 16px; height: 1px; background: #ffffff0f; } .app .asking .card-option:active { background: #ffffff0e; } @media (hover: hover) { .app .asking .card-option:hover { background: #ffffff09; } } .app .asking .card-option.is-chosen { background: var(--violet); color: #fff; } .app .asking .card-option.is-chosen i { opacity: 1; transform: none; }
+.app .asking.is-chose .card-options:has(.is-chosen) .card-option:not(.is-chosen) { opacity: .4; }
+.app .asking .ask-field .box { align-items: flex-end; background: var(--panel); border-radius: 29px; } .app .asking .ask-field textarea { resize: none; overflow-y: auto; min-height: 56px; max-height: 132px; padding: 1em 8px 1em 20px; line-height: 1.45; } .app .asking .card-rewrite textarea { max-height: min(40vh, 380px); padding-right: 20px; }
+.app .asking .card-go { display: none; width: 44px; height: 44px; margin: 6px; background: var(--text); color: var(--black); } .app .asking .is-filled .card-go { display: grid; animation: card-pop .4s cubic-bezier(.2, 1.7, .4, 1); } @keyframes card-pop { from { opacity: 0; transform: scale(.4); } }
+.app .asking .card-quick { display: flex; flex-wrap: wrap; gap: 8px; } .app .asking .card-quick .small { width: auto; min-height: 44px; padding: 6px 17px; font-size: 15px; background: var(--panel); }
+
+/* On which machine, a picture of the page, facts with their names, and what can be taken along */
+.app .asking .card-machine { display: flex; align-items: center; gap: 7px; font-size: 15px; line-height: 1.35; color: var(--soft); overflow-wrap: anywhere; margin-bottom: -8px; } .app .asking .card-machine .icon { flex: none; } .app .asking :is(.card-machine, .card-detail) b { font-weight: 450; color: var(--text); }
+.app .asking .card-picture { display: grid; gap: 7px; margin: 0; } .app .asking .card-picture button { display: block; width: 100%; padding: 0; border-radius: 18px; background: var(--raised); overflow: hidden; line-height: 0; } .app .asking .card-picture img { width: 100%; max-height: min(26vh, 220px); object-fit: contain; } .app .asking .card-picture figcaption { font-size: 13px; line-height: 1.35; color: var(--soft); }
+.app .asking .card-picture.is-row button { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 14px 8px 8px; line-height: 1.3; text-align: start; background: var(--panel); } .app .asking .card-picture.is-row img { flex: none; width: 58px; height: 44px; border-radius: 10px; object-fit: cover; object-position: top; } .app .asking .card-picture.is-row span { flex: 1; } .app .asking .card-picture.is-row small { display: block; font-size: 13px; line-height: 1.35; color: var(--soft); } .app .asking .card-picture.is-row .turn { color: var(--soft); }
+.app .large-picture .scroll { border-radius: 18px; background: var(--raised); touch-action: pan-x pan-y pinch-zoom !important; } .app .large-picture img { display: block; width: max(100%, 860px); max-width: none; } .app .large-picture.is-window img { width: 100%; } .app.wide-screen .over > .large-picture { max-height: calc(100% - 40px); }
+.app .asking .exact.card-facts { width: 100%; padding: 0 4px 0 0; font: inherit; } .app .asking .what:has(> .card-facts) { padding: 4px 16px; } .app .asking .card-facts > div { display: grid; gap: 3px; padding: 12px 0; } .app .asking .card-facts > div + div { box-shadow: inset 0 1px #ffffff0f; }
+.app .asking .card-facts dt { font-size: 13px; line-height: 1.35; color: var(--soft); } .app .asking .card-facts dd { margin: 0; line-height: 1.38; overflow-wrap: anywhere; } .app .asking .card-facts dd + dd { margin-top: 3px; } .app .asking .card-letter { white-space: pre-wrap; }
+.app .asking .card-facts.is-letter > div { padding: 8px 0; } .app .asking .card-facts.is-letter > div:not(:last-child) { grid-template-columns: 58px 1fr; gap: 10px; align-items: baseline; } .app .asking .card-facts.is-letter > div:last-child { padding: 10px 0; }
+.app .asking .card-rest { margin: -8px 0 0 14px; }
+.app .copy-row { display: flex; align-items: center; gap: 12px; } .app .copy-row > span { flex: 1; } .app .copy-row small { display: block; font-size: 13px; line-height: 1.35; color: var(--soft); } .app .copy-row b { display: block; font-weight: 450; line-height: 1.38; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; } .app .asking .copy-row .small { flex: none; width: auto; min-height: 44px; background: var(--raised); }
+.app .asking .card-facts .copy-row b { font: 400 14.5px/1.5 "Geist Mono", ui-monospace, monospace; }
+.app .asking .card-copies { display: grid; border-radius: 22px; background: var(--panel); } .app .asking .card-copies .copy-row { padding: 9px 9px 9px 16px; } .app .asking .card-copies .copy-row + .copy-row { box-shadow: inset 0 1px #ffffff0f; }
+.app .asking .card-ways { display: flex; flex-wrap: wrap; gap: 10px; } .app .asking .card-ways .small { flex: 1 1 40%; } .app .app-link { color: var(--text); } .app .app-link.white { color: var(--black); } .app .asking .app-link.card-yes { color: #fff; }
+.app .asking .card-main:not(:has(.card-yes)) { display: none; }
+
+/* Under an answer: what waits to be opened in another app, and a call word for word */
+.app .app-links { display: grid; gap: 4px; padding: 14px 16px 16px; border-radius: 22px; background: var(--panel); } .app .app-links b { font-weight: 450; line-height: 1.35; overflow-wrap: anywhere; } .app .app-links small { font-size: 13px; line-height: 1.4; color: var(--soft); } .app .app-links .small.white { background: var(--text); color: var(--black); } .app .app-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.app .chat :is(.app-links, .call-fold) { margin-top: 12px; } .app .call-fold { padding: 0 16px; border-radius: 22px; background: var(--panel); } .app .call-fold summary { min-height: 52px; padding: 11px 0; line-height: 1.38; display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; } .app .call-fold summary::-webkit-details-marker { display: none; } .app .call-fold .turn { margin-left: auto; color: var(--soft); } .app .call-fold[open] .turn { transform: rotate(90deg); }
+.app .call-fold p { display: grid; gap: 2px; padding: 9px 0; line-height: 1.38; overflow-wrap: anywhere; } .app .call-fold p b { font-size: 13px; font-weight: 450; color: var(--soft); } .app .call-fold .same { margin-top: -12px; } .app .call-fold .same b { display: none; } .app .call-fold[open] { padding-bottom: 8px; } .app .call-fold .call-lines { border-top: 1px solid #ffffff0f; }
+
+/* It ended without this phone */
+.app .asking.is-ended .card-matter { align-items: center; text-align: center; padding-top: 26px; padding-bottom: 34px; gap: 8px; } .app .asking.is-ended .tile { margin-bottom: 8px; }
+
+/* The parts come one after another. They only fade: a part that moves would make the text seem longer than it is. */
+.app .asking :is(.card-matter, .card-answers) { animation: card-rise .5s cubic-bezier(.2, 1.15, .4, 1) backwards; } .app .asking .card-answers { animation-delay: 70ms; } @keyframes card-rise { from { transform: translateY(30px); } }
+.app .asking :is(.card-matter, .card-answers) > * { animation: card-lit .3s calc(var(--i, 0) * 30ms + 60ms) ease-out backwards; } @keyframes card-lit { from { opacity: 0; } }
+
+/* The light of the button on its way to Beeko */
+.app .card-gift { position: absolute; top: -13px; left: -13px; z-index: 4; width: 26px; height: 26px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, #fff 18%, color-mix(in srgb, var(--violet) 60%, #fff) 40%, #0000 70%); } .app .card-gift::after { content: ""; position: absolute; inset: -30px; border-radius: 50%; background: radial-gradient(circle closest-side, color-mix(in srgb, var(--violet) 60%, #0000), #0000); } .app .card-gift.is-taken { opacity: 0; transition: opacity .3s; }
+
+/* The bar that leads back */
+.app .card-bar { position: absolute; z-index: 2; left: var(--side); right: var(--side); bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); display: flex; align-items: center; gap: 13px; min-height: 58px; padding: 9px 14px 9px 18px; border-radius: 24px; background: var(--raised); box-shadow: 0 10px 34px #000c, inset 0 1px #ffffff1f; text-align: left; visibility: hidden; }
+.app .card-bar .words { flex: 1; } .app .card-bar b { display: block; font-weight: 500; line-height: 1.25; } .app .card-bar .words span { display: block; font-size: 13px; line-height: 1.35; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .app .card-bar .card-up { transform: rotate(-90deg); color: var(--soft); }
+.app .card-lamp { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--violet); box-shadow: 0 0 14px 3px color-mix(in srgb, var(--violet) 70%, #0000); animation: card-lamp 2.6s ease-in-out infinite; } @keyframes card-lamp { 50% { box-shadow: 0 0 6px 0 color-mix(in srgb, var(--violet) 40%, #0000); background: color-mix(in srgb, var(--violet) 75%, #000); } }
+.app.holding .composer { margin-top: 74px; } .app.holding:not(:has(.asking), [data-place=call]) .toasts:not(.high) { translate: 0 -72px; } .app.holding .page > .scroll { padding-bottom: 110px; } .app[data-place=call] .card-bar { bottom: auto !important; top: calc(env(safe-area-inset-top, 0px) + 74px); }
+
+/* A short phone: less room above the card, where only Beeko sits, and everything a little closer, so that the yes stays in sight */
+@media (min-height: 521px) and (max-height: 700px) {
+  .app .over > .asking { max-height: calc(100% - env(safe-area-inset-top, 0px) - 64px); } .app .asking .card-matter { gap: 10px; } .app .asking .card-detail { font-size: 14px; line-height: 1.4; }
+  .app .asking .card-facts:not(.is-letter) > div { padding: 7px 0; } .app .asking .card-facts.is-tight:not(.is-letter) > div:not(:has(.copy-row)) { padding: 5px 0; } .app .asking .card-facts dd { font-size: 15px; }
+}
+/* On its side: the buttons stand next to each other */
+@media (max-height: 520px) { .app .perch:has(+ .asking) { display: none; } .app .over > .asking { max-height: calc(100% - 14px); padding-top: 22px; } .app .asking .body { gap: 12px; overflow: visible; } .app .asking .card-answers { display: flex; flex-wrap: wrap; align-items: center; } .app .asking .card-answers > * { flex: 1 1 0; min-width: 0; } .app .asking .card-answers > :is(.card-problem, .card-note, .card-options, .ask-field, .card-quick) { flex-basis: 100%; } }
+@media (prefers-reduced-motion: reduce) { .app .asking .card-yes { transition: background .3s; transform: none !important; } .app .card-lamp { animation: none; } }

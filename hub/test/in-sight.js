@@ -1,0 +1,36 @@
+// What people ask, in many ways, and the tool that each sentence needs. For the test that nothing gets lost when tools lie in drawers. by: 'line' when only the line of the drawer in the instructions leads there, because the words are too ordinary to open it.
+/** @type {[say: string, tool: string|string[], by?: 'line'][]} */
+export const SAID = [
+  // Mail and contacts
+  ['Any new mail?', 'mail_find'], ['Did Lena write back?', 'mail_find'], ['Check my inbox for an invoice from the power company', 'mail_find'], ['Read me the last email from Dan', 'mail_read'], ['Reply to Lena that Friday works', 'mail_write'],
+  ['Write to weber@example.org that the heating works again', 'mail_write'], ['Forward the invoice to my accountant', 'mail_write'], ['Put all newsletters into the archive', 'mail_move'], ['Habe ich neue E-Mails?', 'mail_find'], ['¿Tengo correos nuevos?', 'mail_find'], ['Est-ce que j\'ai de nouveaux messages dans ma boîte mail ?', 'mail_find'],
+  ['What is Tom\'s phone number?', 'contacts_find'], ['Save Mia Stone to my contacts, +1 212 555 0144', 'contacts_add'], ['When is Lena\'s birthday?', ['contacts_find', 'calendar_list']],
+  // Calendar
+  ['What is on my calendar tomorrow?', 'calendar_list'], ['Am I free on Friday afternoon?', 'calendar_list'], ['What do I have on Monday?', 'calendar_list'], ['When is my next appointment?', 'calendar_list'], ['Put dinner with Lena on Saturday at 7 pm', 'calendar_change'], ['Move the dentist to 4 pm', 'calendar_change'],
+  ['Cancel the meeting with Dan', 'calendar_change'], ['Say yes to the invitation of Mia', 'calendar_change'], ['Was steht morgen in meinem Kalender?', 'calendar_list'], ['Trag einen Termin am Dienstag um 10 ein', 'calendar_change'], ['¿Qué tengo en la agenda mañana?', 'calendar_list'], ['Ai-je un rendez-vous demain ?', 'calendar_list'],
+  // Services with tools of their own, and the services at home
+  ['Make a page called Ideas in notes.test', 'connection_use'], ['What can the service notes do?', 'connection_find'], ['Restart the web container in Portainer', 'service'], ['Which containers run on Portainer?', 'service'], ['Switch the router plug off and on again', 'service'],
+  // The home
+  ['Turn off the kitchen light', 'home_set'], ['Is the front door locked?', 'home_list'], ['Make it 21 degrees in the living room', 'home_set', 'line'], ['It is too dark in the kitchen', 'home_set', 'line'], ['Mach das Licht in der Küche aus', 'home_set'], ['Apaga la luz de la cocina', 'home_set'], ['Close the blinds', 'home_set'],
+  // Texts, calls, the phone
+  ['Call Trattoria Sole and book a table for four at 7:30', 'make_call'], ['Phone the garage and ask what new tires cost', 'make_call'], ['Text Dan that I am 20 minutes late', 'send_message'], ['Send Mia a WhatsApp: I am on my way', 'send_message'], ['Tell my sister by SMS that I arrived', 'send_message'], ['Ruf beim Zahnarzt an und frag nach einem Termin', 'make_call'], ['Llama al restaurante', 'make_call'], ['Appelle le restaurant', 'make_call'],
+  ['Where is the nearest pharmacy?', 'ask_phone'], ['How far is the airport from here?', 'ask_phone'], ['I want to show you a photo of the broken part', 'ask_phone'], ['Look at this letter with my camera', 'ask_phone'],
+  // The web
+  ['Search for the best e-reader', 'search_web'], ['What does a Synology DS224+ cost right now?', 'search_web'], ['Any news about security holes in nginx?', 'search_web'], ['Who won the match last night?', 'search_web'], ['Was kostet eine Bahncard?', 'search_web'],
+  ['Open the website of the pool and get me a lane on Friday', 'open_page'], ['Sign in at parcels.example and see when my parcel comes', 'hand_over'], ['Register me for the first aid course at https://school.example', 'use_page'], ['Fill in the form on this page with my address', 'use_page'], ['Order the lamp in the online shop', 'use_page'], ['Buche mir einen Platz im Kurs', 'open_page'],
+  // By itself
+  ['If nginx ever goes down just start it again', 'order'], ['When the certificate ends, renew it by yourself', 'order'], ['Every Friday sort the receipts in my mail into Taxes', 'order'], ['Whenever the disk is nearly full, tell me what I can delete', 'order'], ['Stop all orders', 'pause_orders'], ['Pause my order nginx', 'pause_orders'], ['Send me the morning brief at half past 7', 'by_itself'],
+  ['Put the weather in Berlin in my morning brief', 'by_itself'], ['Do not write to me at night', 'by_itself'], ['Write to me less often', 'by_itself'], ['Wenn nginx abstürzt, starte es automatisch neu', 'order'],
+  // Helpers and skills
+  ['Compare these four phones and tell me which one to take', 'helpers'], ['Do some deep research on heat pumps', 'helpers'], ['Read these four reports and tell me where they disagree', 'helpers', 'line'], ['Keep how you did that as a skill', 'keep_skill'], ['Remember how you did that for next time', 'keep_skill'], ['Take over my memory from OpenClaw', 'keep_skill'],
+  // The screen
+  ['Turn on dark mode in the Settings program', 'screen_do'], ['Which buttons does the program on my PC have?', 'screen_look'], ['Click on Save in the window', 'screen_do'], ['Klick auf dem Bildschirm auf Speichern', 'screen_do'],
+  // What is always there
+  ['What time is it?', []], ['How full is the disk?', 'computer_status'], ['The internet is so slow today', 'check_internet'], ['Remind me tomorrow at 9 to call the landlord', 'schedule'], ['Every Friday at 5 pm tell me which updates are waiting', 'schedule'], ['Tell me when https://shop.example/nas costs less than 300 euros', 'schedule'], ['Send me the lease as a file', ['find_files', 'send_file']],
+  ['Restart nginx', 'run_command'], ['Show me what is on the screen', 'take_screenshot'], ['I am allergic to nuts', 'remember'], ['What did I tell you about the router last month?', 'recall'], ['Do I need an umbrella tomorrow?', 'read_skill'], ['Read https://news.example and sum it up', 'read_page'],
+  // Written after the words of the drawers, to see how far they carry.
+  ['Has the landlord answered me yet?', 'mail_find'], ['Clean up my mailbox', 'mail_move'], ['Send an email to the school, Mia is ill today', 'mail_write'], ['How busy is my week?', 'calendar_list'], ['Schedule a meeting with Tom next Tuesday at 11', 'calendar_change'], ['Do I have time for lunch on Thursday?', 'calendar_list'],
+  ['Block Friday morning for the plumber', 'calendar_change', 'line'], ['Give the hairdresser a call, I need a cut on Saturday', 'make_call'], ['Let Dan know that I am late', 'send_message'], ['Is there a bakery near me?', 'ask_phone'], ['Can you look at a picture I take?', 'ask_phone'], ['Get me two tickets for the museum on Sunday', 'open_page'],
+  ['Log in to my account at the library and renew my books', 'hand_over'], ['Always restart nginx when it crashes', 'order'], ['From now on move mails from my bank into Money', 'order'], ['What do you do on your own?', 'by_itself'], ['Turn the morning brief off', 'by_itself'], ['Learn this for next time', 'keep_skill'],
+  ['Research the best tax programs, and read several tests', 'helpers'], ['Use the program Firefox on my PC and press the button Update', 'screen_do'], ['Is the washing machine still on?', 'home_list', 'line'], ['Close the garage door', 'home_set'], ['Is anything blocked in Portainer?', 'service'],
+];

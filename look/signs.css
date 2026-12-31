@@ -1,0 +1,32 @@
+.bk-sign,.bk-loader,.bk-sphere{display:inline-flex;align-items:center;vertical-align:middle;position:relative;white-space:nowrap;user-select:none;-webkit-user-select:none}
+.bk-sign,.bk-loader{height:var(--h);border-radius:calc(var(--h) / 2);background:var(--panel,#17151c);color:var(--text,#f6f3fa)}
+.bk-sign canvas,.bk-loader canvas,.bk-pixel canvas,.bk-sphere canvas{display:block;flex:none;pointer-events:none}
+.bk-sign canvas,.bk-loader canvas{position:absolute;left:0;top:0}
+
+.bk-sign{padding:0 calc(var(--h) * .48) 0 calc(var(--h) * 1.143);font:500 var(--type)/1 "Geist Mono",ui-monospace,monospace;font-variant-ligatures:none}
+.bk-sign{overflow:hidden}
+.bk-sign-word{position:relative;display:block;height:1.4em}
+.bk-sign-word>span{position:absolute;left:0;top:0;width:1ch;line-height:1.4em}
+
+.bk-loader{padding:0 calc(var(--h) * .4) 0 calc(var(--h) * 1.16);font:600 var(--type)/1 Geist,system-ui,sans-serif;letter-spacing:-.022em}
+.bk-loader-steps{letter-spacing:-.01em}
+.bk-loader-steps i{font-style:normal}
+.bk-loader-tail{display:inline-grid;white-space:pre}
+.bk-loader-tail>span{grid-area:1/1;justify-self:start}
+.bk-loader.bk-bare{background:none;border-radius:0;color:inherit;margin-left:calc(var(--h) * -.27);padding-right:0}
+
+.bk-sphere{gap:calc(var(--h) * .3)}
+.bk-sphere b,.bk-sphere small{display:block;font-family:Geist,system-ui,sans-serif;line-height:1}
+.bk-sphere b{font-weight:500;font-size:max(13px,calc(var(--h) * .36));letter-spacing:-.012em;color:var(--text,#f6f3fa)}
+.bk-sphere small{font-size:max(12px,calc(var(--h) * .285));margin-top:.72em;color:var(--soft,#9d97a8)}
+.bk-pixel{display:inline-block;vertical-align:middle;position:relative}
+
+.bk-sign-said{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.bk-sign,.bk-loader,.bk-sphere{transition:opacity .28s ease-out,transform .42s cubic-bezier(.2,.9,.25,1.1),filter .28s ease-out}
+.bk-away{opacity:0;transform:scale(.9);filter:blur(4px);pointer-events:none}
+@starting-style{.bk-enter{opacity:0;transform:scale(.88);filter:blur(5px)}}
+@media (prefers-reduced-motion:reduce){
+  .bk-away{transform:none;filter:none}
+  .bk-sign,.bk-loader,.bk-sphere{transition:opacity .2s linear}
+  @starting-style{.bk-enter{transform:none;filter:none}}
+}

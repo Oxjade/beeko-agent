@@ -1,0 +1,152 @@
+/* The app around the reference screens: the places, the orb's seats, and the shared pieces. Colours come from look/theme.js. */
+html, body { margin: 0; height: 100%; background: var(--black); overscroll-behavior: none; }
+body { overflow: hidden; }
+noscript { display: block; padding: 40px 24px; color: var(--text); font: 17px/1.4 system-ui, sans-serif; }
+.app { overflow-wrap: break-word; position: fixed; inset: 0 0 auto; box-sizing: border-box; padding: 0 env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px); height: var(--tall, 100%); display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); user-select: none; -webkit-user-select: none; }
+.app.typing { --bottom: calc(10px - env(safe-area-inset-bottom, 0px)); }
+.light { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
+/* clip and not hidden: a hidden box can still be scrolled, by the focus or a screen reader, while a page slides in. */
+.column { position: relative; overflow: clip; z-index: 1; }
+.side { display: none; }
+.said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.beeko :is(h1, h2)[tabindex="-1"], .beeko [role=dialog]:focus { outline: none; }
+.beeko :is(input, textarea, pre, .words, .soft) { user-select: text; -webkit-user-select: text; }
+.beeko [hidden] { display: none !important; }
+
+/* Places */
+/* isolation: each place is a layer of its own, so nothing in the one below can rise above a sheet. */
+.place { position: absolute; inset: 0; overflow: clip; isolation: isolate; }
+.place[data-kind=push], .place[data-kind=rise] { background: var(--black); }
+/* The edge of a page and its shadow lie beside it, and are only there while it is on its way (--lift). */
+.place[data-kind=push] { overflow: visible; clip-path: inset(0 0 0 -90px); }
+.place[data-kind=push]::before { content: ""; position: absolute; inset: 0 100% 0 -90px; pointer-events: none; opacity: var(--lift, 0); background: linear-gradient(var(--line), var(--line)) 100% 0 / 1px 100% no-repeat, linear-gradient(90deg, #0000, #0000000d 14%, #00000030 34%, #0000006b 56%, #000000a8 78%, #000000d1); }
+.place:not([data-kind=morph], [data-kind=sheet]) { will-change: transform; }
+.place > .dark { position: absolute; inset: 0; background: #000; pointer-events: none; z-index: 5; }
+.place > .edge { position: absolute; inset: 0 auto 0 0; width: 20px; touch-action: none; z-index: 4; }
+.beeko .scroll { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; } .beeko .scroll::-webkit-scrollbar { display: none; }
+
+/* The seats of the orb. Beeko itself is drawn on the canvas, so the painted face of the website only stands in where there is no WebGL. */
+.app .spark { flex: none; position: relative; background: none; } html:not(.no-webgl) .app .spark::before, html:not(.no-webgl) .app .spark::after { content: none; }
+.no-webgl .app .spark { background: var(--glow); } /* The eyes keep the size they have in the ring, however low the ring is: --ring is half its height or half its width, whichever is less. */
+.no-webgl .app .orb, .no-webgl .wide-screen .side { position: relative; container-type: size; } .no-webgl .app .orb::before, .no-webgl .app .orb::after, .no-webgl .wide-screen .side::before, .no-webgl .wide-screen .side::after { --ring: min(50cqh, 50cqw, 290px); content: ""; position: absolute; top: 50%; left: 50%; width: calc(var(--ring) * .16); height: calc(var(--ring) * .32); margin: calc(var(--ring) * -.16) 0 0 calc(var(--ring) * -.3); border-radius: calc(var(--ring) * .08); background: var(--text); } .no-webgl .app .orb::after, .no-webgl .wide-screen .side::after { margin-left: calc(var(--ring) * .14); }
+.no-webgl .app .orb, .no-webgl .wide-screen .side { background: radial-gradient(circle closest-side, #0000 52%, color-mix(in srgb, var(--violet) 40%, #0000) 60%, color-mix(in srgb, var(--rose) 53%, #0000) 70%, color-mix(in srgb, var(--apricot) 33%, #0000) 74%, #0000 82%); }
+.app .who { position: relative; height: auto; min-height: 50px; padding-right: 20px; text-align: left; min-width: 0; } .app .who > div { min-width: 0; } .app .who :is(strong, small) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .app .who.empty { text-align: center; }
+.app .twin .bar .who { visibility: hidden; } .app button.who { transition: transform .4s cubic-bezier(.2, 1.7, .4, 1), min-width .4s cubic-bezier(.3, .8, .3, 1); } .app button.who:active { transform: scale(.96); }
+.app .who::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 34px var(--violet), inset 0 0 0 1px #ffffff2e; opacity: 0; pointer-events: none; }
+.app .who.caught { animation: caught .62s cubic-bezier(.3, 0, .3, 1); } .app .who.caught::after { animation: lit .9s ease-out; }
+@keyframes caught { 0% { transform: none; } 22% { transform: translateY(-3.5px) scale(1.045, 1.02); } 52% { transform: translateY(1.2px) scale(.99); } 78% { transform: translateY(-.4px) scale(1.004); } 100% { transform: none; } }
+@keyframes lit { 0% { opacity: 0; } 18% { opacity: .75; } 100% { opacity: 0; } }
+
+/* Home */
+.app .home .greet { padding-bottom: 22px; }
+.app .home .chips { overflow: visible; } .app .home .chip.away { visibility: hidden; translate: 0 100vh; } /* So that no edge cuts them while they rise and sink. */
+.app .again { align-self: center; display: flex; align-items: center; gap: 9px; max-width: calc(100% - 2 * var(--side)); min-height: 44px; margin-bottom: 8px; padding: 0 18px; border-radius: 24px; background: none; color: var(--soft); text-align: left; transition: transform .4s cubic-bezier(.2, 1.7, .4, 1); }
+.app .again b { flex: none; font-weight: 500; color: var(--text); } .app .again span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .app .again:active { transform: scale(.96); }
+/* A new phone was connected: home.js shows it here in full. */
+.app .news { flex: none; display: flex; align-items: center; gap: 12px; margin: 0 var(--side) 12px; padding: 10px 10px 10px 16px; border-radius: 22px; background: var(--raised); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--violet) 55%, #0000); font-size: 15px; line-height: 1.35; } .app .news[hidden] { display: none; } .app .news span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .app .news .small { flex: none; }
+/* While the computer cannot be reached */
+.app .unreached { flex: none; display: grid; grid-template-rows: 0fr; transition: grid-template-rows .46s cubic-bezier(.2, 1, .3, 1); } .app .unreached.on { grid-template-rows: 1fr; }
+.app .unreached p { min-height: 0; overflow: hidden; color: color-mix(in srgb, var(--apricot) 55%, var(--text)); font-size: 14px; line-height: 1.38; text-align: center; text-wrap: balance; opacity: 0; transition: opacity .3s; } .app .unreached.on p { opacity: 1; } .app .unreached p > span { display: block; padding: 0 calc(var(--side) + 6px) 12px; }
+.app .composer { position: relative; z-index: 2; } .app .composer .field { transition: box-shadow .25s; } .app .composer .field:focus-within { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--violet) 80%, #0000); } .app .composer textarea:focus-visible { outline: none; } .app .composer.hearing .field { box-shadow: inset 0 0 0 1.5px var(--violet), 0 0 28px color-mix(in srgb, var(--violet) 33%, #0000); }
+/* The round button beside the field. A gradient cannot turn into a plain colour, so the disc with the light fades over a white one. The
+   white one is only there while it is needed, or it would shine through at the edge. */
+.app .composer .speak, .app .composer .speak[data-mode] { position: relative; isolation: isolate; background: none; }
+.app .speak::before, .app .speak::after { content: ""; position: absolute; inset: 0; border-radius: 50%; z-index: -1; background: var(--glow); transition: opacity .3s ease-out .09s; } .app .speak::after { z-index: -2; background: var(--text); opacity: 0; transition: opacity 0s .4s; }
+.app .speak:is([data-mode=send], [data-mode=stop])::before { opacity: 0; transition: opacity .26s ease-in-out; } .app .speak:is([data-mode=send], [data-mode=stop])::after { opacity: 1; transition-delay: 0s; }
+/* A press that begins on a drawing which is swapped before it ends would be lost, so the button itself takes it. */
+.app button .icon { pointer-events: none; }
+.app .speak .icon { grid-area: 1 / 1; color: var(--black); animation: ink-in .34s cubic-bezier(.2, 1.5, .4, 1) .11s backwards; } .app .speak[data-mode=wave] .icon { color: #fff; } .app .speak .was { animation: ink-out .17s ease-in both; }
+@keyframes ink-in { from { opacity: 0; transform: scale(.5); } } @keyframes ink-out { to { opacity: 0; transform: scale(.5); } }
+.app .choices { position: absolute; left: var(--side); bottom: calc(100% + 10px); display: grid; min-width: 244px; padding: 7px; border-radius: 26px; background: var(--raised); box-shadow: 0 18px 50px #000c, inset 0 1px #ffffff14; transform-origin: 30px 100%; transition: opacity .2s, transform .42s cubic-bezier(.2, 1.4, .4, 1); }
+.app .choices button { display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 18px 0 8px; border-radius: 20px; background: none; text-align: left; } .app .choices button:active { background: #ffffff12; } .app .choices i { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: #ffffff10; }
+.app .choices.gone { opacity: 0; transform: scale(.92) translateY(8px); transition-duration: .16s; } @starting-style { .app .choices { opacity: 0; transform: scale(.8) translateY(14px); } }
+
+/* A page */
+.app .first .top .round { visibility: hidden; } /* Nothing to go back to. */
+.app .page { padding-top: 0; padding-bottom: 0; } .app .page > .scroll { flex: 1; padding: calc(env(safe-area-inset-top, 0px) + var(--top, 12px)) 0 calc(env(safe-area-inset-bottom, 0px) + var(--bottom, 16px) + 24px); }
+.app .top h1 { font-size: 34px; font-weight: 500; line-height: 1.08; letter-spacing: -.035em; padding: 18px var(--side) 0; text-wrap: balance; } .app .top p { padding: 8px var(--side) 0; }
+.app .top .spark { width: 36px; height: 36px; margin: 7px; }
+.app .stuff { display: grid; gap: 14px; padding: 24px var(--side) 0; }
+.app .soft, .app .note { color: var(--soft); text-wrap: pretty; } .app .note { font-size: 13px; line-height: 1.4; padding: 0 14px; }
+.app :is(.steps, .note) code { white-space: nowrap; font: 400 .92em/1 "Geist Mono", ui-monospace, monospace; font-variant-ligatures: none; color: var(--text); }
+
+/* Rows that belong together share one panel */
+.app .group { display: grid; gap: 9px; margin-top: 10px; } .app .group:first-child { margin-top: 0; } .app .group h2 { font-size: 13px; font-weight: 450; line-height: 1.3; color: var(--soft); padding: 0 14px; }
+.app .rows { border-radius: 22px; background: var(--panel); }
+.app .row-line { position: relative; display: flex; align-items: center; min-height: 64px; } .app .row-line + .row-line::before { content: ""; position: absolute; top: 0; left: 16px; right: 16px; height: 1px; background: #ffffff0f; } .app .row-line:has(.tile) + .row-line::before { left: 76px; }
+.app .hit { flex: 1; display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 11px 14px 11px 16px; background: none; text-align: left; border-radius: inherit; } .app .hit:has(.tile) { padding-left: 14px; }
+.app button.hit { transition: background .2s; } .app .rows > :first-child .hit { border-radius: 22px 22px 0 0; } .app .rows > :last-child .hit { border-radius: 0 0 22px 22px; } .app .rows > :only-child .hit { border-radius: 22px; }
+.app button.hit:active { background: #ffffff0b; } @media (hover: hover) { .app button.hit:hover { background: #ffffff07; } }
+.app .tile { width: 48px; height: 48px; border-radius: 15px; flex: none; display: grid; place-items: center; background: var(--raised); }
+.app .hit .words { flex: 1; } .app .hit b { display: block; font-weight: 450; line-height: 1.3; overflow-wrap: anywhere; } .app .hit small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.35; color: var(--soft); overflow-wrap: anywhere; }
+.app .end { flex: none; display: flex; align-items: center; gap: 8px; padding-right: 16px; color: var(--soft); } .app .end .round { width: 44px; height: 44px; margin-right: -6px; background: none; color: var(--soft); } .app .go { flex: none; margin-right: 12px; color: var(--line); } .app .go .icon { stroke-width: 2.2; }
+.app .pending { overflow: hidden; } .app .pending :is(.tile, b, small) { background: var(--raised); color: #0000; } .app .pending :is(b, small) { border-radius: 6px; height: 13px; width: 52%; } .app .pending small { width: 76%; height: 10px; margin-top: 9px; background: #ffffff0a; } .app .pending::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #0000, #ffffff0d, #0000) -100% 0 / 100% 100% no-repeat; animation: pass 1.7s infinite; } .app .pending { position: relative; }
+@keyframes pass { 60%, 100% { background-position: 200% 0; } }
+
+/* Switch: 52 by 32, with a real checkbox underneath that takes the whole 44 px */
+.app .switch { position: relative; display: block; width: 52px; height: 44px; } .app .switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
+.app .switch i { position: absolute; inset: 6px 0; border-radius: 16px; background: var(--raised); box-shadow: inset 0 0 0 1px #ffffff12; transition: background .28s, box-shadow .28s; }
+.app .switch i::before { content: ""; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 12px; background: color-mix(in srgb, var(--soft) 60%, var(--text)); transition: transform .5s cubic-bezier(.3, 1.6, .45, 1), width .25s, background .25s; }
+.app .switch :checked + i { background: var(--violet); box-shadow: 0 0 22px color-mix(in srgb, var(--violet) 35%, #0000); } .app .switch :checked + i::before { transform: translateX(20px); background: #fff; }
+.app .switch :active + i::before { width: 29px; } .app .switch :checked:active + i::before { transform: translateX(15px); } .app .switch :focus-visible + i { outline: 2px solid var(--text); outline-offset: 3px; } .app .switch :disabled + i { opacity: .45; }
+
+/* Field: label above, words below */
+.app .ask-field { display: grid; gap: 8px; } .app .ask-field label { font-size: 13px; line-height: 1.3; color: var(--soft); padding: 0 20px; }
+.app .ask-field .box { display: flex; align-items: center; min-height: 56px; border-radius: 28px; background: var(--panel); transition: box-shadow .25s; } .app .ask-field .box:has(textarea) { border-radius: 24px; } .app .sheet .ask-field .box { background: var(--raised); }
+.app .ask-field .box:focus-within { box-shadow: inset 0 0 0 1.5px var(--violet); } .app .ask-field.wrong .box { box-shadow: inset 0 0 0 1.5px var(--rose); }
+.app .ask-field :is(input, textarea) { flex: 1; width: 100%; min-height: 56px; border: 0; background: none; color: var(--text); font: inherit; padding: 0 20px; outline: none; } .app .ask-field textarea { padding: 16px 20px; max-height: 40vh; } @media (max-width: 340px) { .app .ask-field input { padding: 0 14px; } } .app .ask-field ::placeholder { color: var(--soft); opacity: 1; } .app .ask-field input:-webkit-autofill { -webkit-text-fill-color: var(--text); box-shadow: 0 0 0 99px var(--panel) inset; border-radius: 28px; }
+.app .eye { flex: none; height: 44px; padding: 0 18px; margin-right: 4px; background: none; color: var(--soft); font-size: 15px; border-radius: 22px; }
+.app .below { font-size: 13px; line-height: 1.4; color: var(--soft); padding: 0 20px; text-wrap: pretty; } .app .below:empty { display: none; } .app .wrong .below { color: color-mix(in srgb, var(--rose) 62%, var(--text)); }
+
+/* Buttons in all states */
+.app :is(.wide, .plain, .small) { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 58px; height: auto; padding: 8px 24px; text-align: center; text-decoration: none; }
+.app .wide { transition: transform .4s cubic-bezier(.2, 1.7, .4, 1), background .25s, opacity .25s; } .app .wide:disabled { background: var(--raised); color: var(--soft); cursor: default; transform: none; }
+.app .white { background: var(--text); color: var(--black); } .app .danger { background: color-mix(in srgb, var(--stop) 80%, var(--black)); color: #fff; }
+.app .plain { min-height: 46px; margin-top: -4px; border-radius: 24px; transition: transform .4s cubic-bezier(.2, 1.7, .4, 1), color .2s; } .app .plain:active { transform: scale(.96); color: var(--text); } .app .plain.danger { background: none; color: color-mix(in srgb, var(--stop) 70%, var(--text)); }
+.app .small { width: auto; min-height: 46px; padding: 6px 20px; border-radius: 24px; background: var(--raised); transition: transform .4s cubic-bezier(.2, 1.7, .4, 1); } .app .small:active { transform: scale(.95); }
+@media (hover: hover) { .app .wide:hover:not(:disabled) { filter: brightness(1.08); } .app .plain:hover { color: var(--text); } .app .small:hover, .app .round:hover { filter: brightness(1.2); } }
+.app .wide > span, .app .plain > span { transition: opacity .22s, transform .35s cubic-bezier(.2, 1, .4, 1); } .app .waiting > span:first-child { opacity: 0; transform: translateY(-9px); }
+.app .waiting, .app .waiting:active { cursor: default; background: var(--panel); transform: none; } .app .sheet .waiting { background: var(--raised); } .app .waiting .bk-loader { position: absolute; background: none; }
+
+/* A yes that counts only after a moment without a tap is dim until then (sure.js) */
+.app .sure-yes, .app .sure-yes.danger { background: color-mix(in srgb, var(--violet) 42%, #0e0d11); color: #ffffffb8; transition: transform .4s cubic-bezier(.2, 1.7, .4, 1), background .35s, box-shadow .6s, color .3s; } .app .sure-yes.danger { background: color-mix(in srgb, var(--stop) 34%, #0e0d11); }
+.app .is-ready .sure-yes { background: var(--violet); color: #fff; box-shadow: 0 6px 38px color-mix(in srgb, var(--violet) 46%, #0000); } .app .is-ready .sure-yes.danger { background: color-mix(in srgb, var(--stop) 80%, var(--black)); box-shadow: none; }
+@media (max-height: 520px) { .app .is-ready .sure-yes { box-shadow: none; } } /* There the sheet scrolls, and that would cut the glow off. */
+
+/* Over the page with the code of this phone lies nothing that came from the server. See BARE in places.js */
+.app.is-bare > :is(.toasts, .screen-notice) { display: none; } .app.is-bare.screen-used:not(.closed) { padding-top: 0; }
+
+/* An empty list */
+.app .empty-list { display: grid; justify-items: center; gap: 18px; padding: 12vh 20px 0; text-align: center; } .app .empty-list p { font-size: 21px; line-height: 1.3; letter-spacing: -.02em; max-width: 17em; text-wrap: balance; } .app .rows .empty-list { padding: 30px 20px; }
+
+/* The sheet. Beeko waits on the perch above it */
+.app .over { position: absolute; inset: 0; display: flex; flex-direction: column; } .app .veil { position: absolute; inset: 0; background: #000000a6; backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px); opacity: 0; }
+.app .perch { position: relative; flex: 1 1 44px; min-height: 0; max-height: 330px; margin: calc(env(safe-area-inset-top, 0px) + 14px) 0 6px; margin-top: auto; pointer-events: none; } .app .over::before { content: ""; flex: 0 9999 60px; } /* When it gets tight the empty room above goes first, and Beeko keeps a seat. */
+.app .over > .sheet { position: relative; inset: auto; flex: none; display: flex; flex-direction: column; gap: 14px; max-height: calc(100% - env(safe-area-inset-top, 0px) - 128px); touch-action: none; will-change: transform; } .app.typing .over > .sheet { max-height: calc(100% - 70px); }
+.app .over > .sheet::after { content: ""; position: absolute; inset: 100% 0 auto; height: 120px; background: #0e0d11; } .app .sheet h2 { flex: none; padding-right: 10px; } .app .sheet :is(h2, p) { overflow-wrap: anywhere; }
+.app .sheet .body { display: flex; flex-direction: column; gap: 14px; min-height: 0; } .app .sheet .body > * { flex: none; } .app .sheet .body > .scroll { flex: 0 1 auto; min-height: 52px; touch-action: pan-y; } .app .sheet .body.scroll { touch-action: pan-y; }
+.app .exact { margin: 0; padding: 14px 16px; border-radius: 18px; background: #000; box-shadow: inset 0 0 0 1px #ffffff14; font: 400 14.5px/1.55 "Geist Mono", ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.app .warning { padding: 13px 16px; border-radius: 18px; background: color-mix(in srgb, var(--apricot) 13%, #0e0d11); color: color-mix(in srgb, var(--apricot) 55%, var(--text)); line-height: 1.4; }
+
+/* The note at the bottom. It lies over the light, so that Beeko never stands on its words, and keeps to the column: the last one, also beside Beeko on a wide screen. */
+.app .toasts { position: absolute; grid-area: 1 / -2 / 2 / -1; inset: auto 0 calc(env(safe-area-inset-bottom, 0px) + 20px); z-index: 30; display: grid; justify-items: center; pointer-events: none; padding: 0 var(--side); transition: transform .4s cubic-bezier(.2, 1, .4, 1); } .app[data-place=home] .toasts { transform: translateY(-82px); } .app[data-place=chat] .toasts { transform: translateY(-68px); } /* In the chat it covers only the row under the last words. */
+.app .toast { grid-area: 1 / 1; align-self: end; display: flex; align-items: center; gap: 6px; max-width: 100%; min-height: 50px; padding: 11px 20px; border-radius: 26px; background: var(--raised); box-shadow: 0 14px 44px #000d, inset 0 1px #ffffff1c; font-size: 15px; line-height: 1.35; pointer-events: auto; transition: opacity .28s, transform .55s cubic-bezier(.2, 1.35, .35, 1); }
+.app .toast:has(button) { padding: 3px 5px 3px 20px; } .app .toast button { flex: none; min-height: 44px; padding: 0 16px; border-radius: 22px; background: #ffffff14; color: var(--text); font-weight: 500; margin-left: 8px; } .app .toast button:active { background: #ffffff24; }
+.app .toast.bad { box-shadow: 0 14px 44px #000d, inset 0 0 0 1.5px color-mix(in srgb, var(--rose) 70%, #0000); } .app .toast.gone { opacity: 0; transform: translateY(10px) scale(.96); transition: opacity .2s, transform .25s; } @starting-style { .app .toast { opacity: 0; transform: translateY(34px) scale(.92); } }
+
+/* A wide screen, or a phone on its side: Beeko lives beside the column and stays there */
+.app.wide-screen { grid-template-columns: minmax(0, 1fr) minmax(360px, 460px); justify-content: center; } .wide-screen .side { display: block; margin: 4vh 0; }
+.wide-screen .home .orb { flex: 0 0 0; min-height: 0; margin-top: auto; } .wide-screen .home .greet { margin-bottom: auto; } .wide-screen .chips { --rows: 4; } .wide-screen .over::before { flex: 1; } .wide-screen .perch { display: none; } .wide-screen .over > .sheet { max-height: calc(100% - 24px); }
+.wide-screen .top .spark, .wide-screen .menu .spark { visibility: hidden; }
+@media (min-width: 1240px) { .app.wide-screen { grid-template-columns: minmax(0, 660px) 460px; } }
+@media (min-width: 760px) and (min-height: 760px) { .wide-screen { --top: 26px; --bottom: 30px; } }
+@media (max-height: 520px) { .app .over > .sheet { padding-top: 26px; gap: 10px; } .app .sheet h2 { font-size: 21px; } .app .sheet .body { gap: 10px; overflow-y: auto; touch-action: pan-y; scrollbar-width: none; } .app .sheet .wide { min-height: 50px; } .app .home .chips { --rows: 1; } .app .home .greet p, .app .again { display: none; } .app .greet h1 { font-size: 28px; } }
+@media (max-height: 640px) and (max-width: 759px) { .app .orb { min-height: 84px; } .app .greet h1 { font-size: 29px; } .app .home .greet { padding-bottom: 14px; }
+  /* While the server is away, the note above the field takes the place of the second row, and of both when a new phone is shown too. */
+  .app .home .chips { --rows: 2; transition: max-height .46s cubic-bezier(.2, 1, .3, 1); }
+  .app .home:has(.unreached.on) .chips { --rows: 1; } .app .home:has(.unreached.on):has(.news:not([hidden])) .chips { max-height: 0; } }
+.app.typing .home .chips { --rows: 1; } .app.typing .again { display: none; } .app.typing .home .orb { min-height: 60px; }
+
+/* 0 and not a very short time: what is inherited would then arrive level by level. */
+@media (prefers-reduced-motion: reduce) { .app *, .app *::before, .app *::after { transition-duration: 0s !important; animation: none !important; } .app .toast, .app .veil { transition: opacity .25s !important; } }
+/* Every other .css file in this folder comes after this one. */

@@ -1,0 +1,8 @@
+// The person's other machines.
+export const messages = ({ like, list, text, number, yes, of, id }) => ({
+  machines: { machines: list(like({ id, name: text, os: text, here: yes, seen: number, may: of('look', 'change'), use: yes, 'screen?': yes, 'version?': text, 'problem?': text, 'signed?': yes, 'speed?': yes, 'look?': list(text), 'knows?': yes, 'browser?': yes, 'no?': text, 'uses?': yes, 'service?': yes, 'services?': yes, 'rented?': yes })) },   // no: one word for why it takes no yes from this phone, see why() in hub/src/machines/trust.js. An older server sends a sentence, which is not shown. rented: it stands in a data centre, so it reaches nothing at home. uses: it can use the programs on its screen. services: it can reach services in its network for the server. service: it runs as a service there, and not in a terminal of the person. look: the folders that were named there, when it only looks. knows: it knows the keys of this phone. browser: it takes a yes from a browser too. An older one does not say it. no: why it takes no yes of this phone, and what to do. signed: it checks the yes of the phone itself. speed: it measures the speed of its line
+  joinMachine: { command: text, until: number, 'fingerprint?': text },
+  screenUse: { 'app?': text, 'machine?': text, on: yes },
+  // To the phones that watch. n, width, height, data: a new picture of the window, a JPEG as base64, answered with screenSeen. says: what Beeko does there now, and did when it is done. at: where, as [left, top, width, height] in parts of the picture. none: why there is no picture
+  screenView: { 'n?': number, 'width?': number, 'height?': number, 'data?': text, 'says?': text, 'did?': yes, 'at?': list(number), 'none?': text },
+});

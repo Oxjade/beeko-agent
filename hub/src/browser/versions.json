@@ -1,0 +1,16 @@
+{
+  "how": "Chrome Headless Shell, loaded from Google after a yes and never put into this project. For a new entry: take the number of the channel Stable from https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions-with-downloads.json, load both files with curl -O, and write down here: size from wc -c, sha256 from sha256sum, unpacked from the last line of unzip -l. Then run hub/test/browser-install.test.js, and sudo sh hub/test/browser-unit.test.sh with the new program.",
+  "version": "153.0.8010.12",
+  "linux64": {
+    "url": "https://storage.googleapis.com/chrome-for-testing-public/153.0.8010.12/linux64/chrome-headless-shell-linux64.zip",
+    "size": 119809080,
+    "sha256": "a9da028861a0cf789ff25c2fed45f5f1aaf969ed9247835b6a7821a4f7af9d1d",
+    "unpacked": 272533063
+  },
+  "linux-arm64": {
+    "url": "https://storage.googleapis.com/chrome-for-testing-public/153.0.8010.12/linux-arm64/chrome-headless-shell-linux-arm64.zip",
+    "size": 120278638,
+    "sha256": "d433c45172c7836e38124fe545f767b02210bfb43a6262f08a297473a8e91c99",
+    "unpacked": 277495266
+  }
+}

@@ -1,0 +1,59 @@
+# Beeko as a service with a user of its own. server/install.sh puts this file into /etc/systemd/system. Settings belong into /etc/beeko.env.
+[Unit]
+Description=Beeko, your self-hosted agent
+Wants=network-online.target
+After=network-online.target tailscaled.service
+# An older systemd ignores the two lines about steps below. There it ends after 20 tries.
+StartLimitIntervalSec=600
+StartLimitBurst=20
+
+[Service]
+Type=notify
+NotifyAccess=all
+User=beeko
+Group=beeko
+EnvironmentFile=-/etc/beeko.env
+Environment=HOME=/var/lib/beeko BEEKO_SERVICE=beeko
+WorkingDirectory=/var/lib/beeko
+ExecStart=@NODE@ --disable-warning=ExperimentalWarning /opt/beeko/hub/src/main.js
+Restart=on-failure
+# After 5 seconds, then later and later, up to 5 minutes.
+RestartSec=5
+RestartSteps=6
+RestartMaxDelaySec=300
+# 78: a setting is wrong. Another start would not help.
+RestartPreventExitStatus=78
+TimeoutStopSec=20
+# When memory runs out because of a command that Beeko started, only that command ends.
+OOMPolicy=continue
+StateDirectory=beeko
+StateDirectoryMode=0700
+UMask=0077
+
+# What Beeko starts cannot become root, not even with sudo, and cannot change /usr, /boot and /etc.
+# What it may do beyond that is one line of server/install.sh --may, which ends up in /etc/polkit-1/rules.d/50-beeko.rules.
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=full
+ProtectHome=read-only
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RemoveIPC=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+
+[Install]
+WantedBy=multi-user.target

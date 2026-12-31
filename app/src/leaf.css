@@ -1,0 +1,82 @@
+/* Schedules, Memory, Skills, Home, Phones and Settings: the pages made with leaf(). What all screens share is in pages.css. */
+
+/* The bar stays while the page goes by under it, and takes over the title */
+.app .leaf { color-scheme: dark; } .app .leaf .scroll { scroll-padding: calc(env(safe-area-inset-top, 0px) + 84px) 0 90px; } /* What gets the focus never hides under the bar or the note at the bottom. */
+.app .leaf .top { display: contents; }
+.app .leaf .bar { position: sticky; top: 0; z-index: 2; }
+.app .leaf .bar::before { content: ""; position: absolute; inset: -60px 0 -22px; background: linear-gradient(var(--black) 80%, #0000); opacity: var(--over, 0); z-index: -1; pointer-events: none; }
+.leaf .now-title { max-width: calc(100% - 160px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; opacity: var(--up, 0); transform: translateY(calc((1 - var(--up, 0)) * 9px)); pointer-events: none; }
+.app .leaf .stuff { gap: 24px; }
+.leaf .stack { display: grid; gap: 24px; } .leaf .stack.tight { gap: 0; } .leaf .stack.fields { gap: 14px; }
+.app .leaf .group { margin: 0; }
+
+/* The computer is away */
+.leaf .away { padding: 14px var(--side) 0; color: color-mix(in srgb, var(--apricot) 55%, var(--text)); font-size: 15px; line-height: 1.4; }
+
+/* A row that lives: it opens, closes, comes in and goes */
+.leaf .slot { position: relative; } .leaf :is(.slot, .reveal):is(.moving, .shut) { overflow: hidden; } .leaf .shut { visibility: hidden; }
+.leaf .slot:not(:first-child)::before { content: ""; position: absolute; top: 0; left: 16px; right: 16px; height: 1px; background: #ffffff0f; z-index: 1; transition: opacity .3s; } .leaf .slot:has(.tile):not(:first-child)::before { left: 76px; }
+.leaf .slot.going::before, .leaf .slot.going + .slot::before, .leaf .slot.shut:first-child + .slot::before { opacity: 0; }
+.app .leaf .rows { overflow: clip; } .app .leaf .rows .hit { border-radius: 0; } .app .leaf .rows .hit:focus-visible { outline-offset: -4px; border-radius: 22px; }
+.leaf .lane { position: relative; } .leaf .slot .row-line { background: var(--panel); touch-action: pan-y; }
+.leaf .slot .go { color: color-mix(in srgb, var(--soft) 60%, var(--line)); margin-right: 16px; } .leaf .slot.opens .go { transform: rotate(calc(90deg + 180deg * var(--seen, 0))); }
+.leaf .slot .row-line:has(.switch) .go { order: 1; margin-right: 10px; } .leaf .slot .row-line:has(.switch) .end { order: 2; }
+.leaf .slot.off .tile, .leaf .slot.off b { color: var(--soft); }
+
+/* What stands in an opened row */
+.leaf .drawer { position: relative; }
+.leaf .inside { display: grid; gap: 16px; padding: 4px 16px 18px; }
+.leaf .slot.swap.opened > .lane { position: absolute; inset: 0 0 auto; } .leaf .slot.swap .inside { padding-top: 14px; }
+.leaf .inside .ask-field .box { background: var(--raised); } .leaf .inside .ask-field :is(label, .below) { padding: 0 16px; }
+.leaf .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.leaf .small.white { background: var(--text); } .leaf .small:disabled { opacity: .4; cursor: default; } .leaf .small.quiet { background: none; color: var(--soft); padding: 6px 12px; }
+
+.leaf .slot .end .small { min-height: 44px; padding: 5px 16px; font-size: 15px; color: var(--text); } .leaf .group[hidden] { display: none; }
+
+/* Pulled aside. The whole line answers the finger, not only the part that is a button */
+.app .leaf .rows .hit { background: none; } .leaf .slot .row-line { transition: background-color .2s; } .leaf .slot .row-line:has(> .hit:is(button):active) { background: color-mix(in srgb, #fff 4.5%, var(--panel)); }
+@media (hover: hover) { .leaf .slot .row-line:has(> button.hit:hover) { background: color-mix(in srgb, #fff 3%, var(--panel)); } }
+.leaf .slot.pulled .row-line { border-radius: 0 22px 22px 0; box-shadow: 1px 0 #ffffff14; }
+.leaf .slot.pulled { overflow: hidden; } .leaf .lane > .below { position: absolute; inset: 0; display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 0 22px; font-size: 17px; background: color-mix(in srgb, var(--raised) calc(100% * var(--ready, 0)), #0e0d11); color: color-mix(in srgb, var(--text) calc(100% * var(--ready, 0)), var(--soft)); }
+
+/* This just changed */
+.leaf .slot.lit .row-line::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(100deg, #0000 20%, color-mix(in srgb, var(--violet) 26%, #0000) 45%, color-mix(in srgb, var(--rose) 15%, #0000) 60%, #0000 80%) 130% 0 / 220% 100% no-repeat; pointer-events: none; animation: lightpass 1.5s cubic-bezier(.3, 0, .3, 1) both; }
+@keyframes lightpass { from { background-position: 130% 0; } to { background-position: -130% 0; } }
+
+.app .leaf .group:not(:has(.tile, .chips)) :is(h2, .note) { padding-left: 16px; }
+
+/* Schedules */
+.leaf .last { display: flex; gap: 12px; padding: 13px 16px; border-radius: 18px; background: #0000004d; } .leaf .last > i { flex: none; margin-top: 1px; color: var(--soft); } .leaf .last > .done { color: var(--ok); } .leaf .last > :is(.failed, .blocked) { color: color-mix(in srgb, var(--apricot) 70%, var(--text)); }
+.leaf .last small { display: block; font-size: 13px; line-height: 1.5; color: var(--soft); } .leaf .last p { overflow-wrap: anywhere; line-height: 1.38; margin-top: 2px; }
+.leaf .slot.busy small + small { color: var(--text); }
+
+/* Memory */
+.leaf .add b { color: var(--soft); }
+
+/* An empty list with things to try */
+.leaf .nothing-yet { padding: 0 14px 12px; } .leaf .coulds { display: grid; gap: 10px; } .leaf .coulds > p { padding: 0 14px; } .app .leaf .chips { justify-content: flex-start; max-height: none; margin: 0; padding: 0; overflow: visible; } .app .leaf .chip { max-width: 100%; height: auto; min-height: 48px; padding-block: 6px; white-space: normal; text-align: start; line-height: 1.32; } .leaf .empty-list .coulds { justify-items: center; margin-top: 14px; }
+.app .leaf .chip i { flex: none; } .app .leaf .way { position: relative; display: inline; padding: 0; background: none; color: var(--text); font: inherit; text-align: start; text-decoration: underline; text-underline-offset: 3px; } .app .leaf .way::after { content: ""; position: absolute; inset: -12px -6px; }
+.app .leaf .empty-list { padding: 9vh 0 0; } .app .leaf .empty-list .rows { width: 100%; margin-top: 8px; }
+
+/* One of several contents */
+.leaf .changing { display: grid; grid-template-columns: minmax(0, 1fr); } .leaf .changing > * { grid-area: 1 / 1; align-self: start; transition: opacity .25s, transform .45s cubic-bezier(.2, 1, .4, 1); }
+.leaf .changing > .leaving { opacity: 0; transform: translateY(-8px); } @starting-style { .leaf .changing > * { opacity: 0; transform: translateY(12px); } }
+
+/* Choosing */
+.leaf .segments { --at: 0; position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 4px; border-radius: 26px; background: var(--raised); }
+.leaf .segments > i { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--of)); border-radius: 22px; background: var(--text); transform: translateX(calc(100% * var(--at))); transition: transform .5s cubic-bezier(.3, 1.45, .45, 1); }
+.leaf .segments label { position: relative; display: grid; place-items: center; min-height: 44px; text-align: center; cursor: pointer; } .leaf .segments :is(input), .leaf .picks input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.leaf .segments span { font-size: 15px; transition: color .25s; } .leaf .segments :checked + span { color: var(--black); } .leaf .segments label:has(:focus-visible) { outline: 2px solid var(--text); outline-offset: 3px; border-radius: 22px; }
+.leaf .picks { display: grid; } .leaf .picks label { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 6px 4px; cursor: pointer; } .leaf .picks label + label { box-shadow: inset 0 1px #ffffff0f; }
+.leaf .picks span { color: var(--soft); transition: color .25s; } .leaf .picks b { display: block; font-weight: 450; line-height: 1.3; } .leaf .picks small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.35; color: var(--soft); } .leaf .rows > .picks label { min-height: 64px; padding: 11px 16px; gap: 14px; } .leaf .rows > .picks label:has(:focus-visible) { outline-offset: -4px; border-radius: 22px; } .leaf .picks :checked ~ span { color: var(--text); } .leaf .picks .icon { flex: none; color: var(--text); opacity: 0; transform: scale(.4); transition: opacity .2s, transform .45s cubic-bezier(.2, 1.7, .4, 1); } .leaf .picks :checked ~ .icon { opacity: 1; transform: none; }
+.leaf .picks label:has(:focus-visible) { outline: 2px solid var(--text); outline-offset: 2px; border-radius: 14px; }
+.leaf .labelled { display: grid; gap: 8px; } .leaf .labelled > small { font-size: 13px; color: var(--soft); padding: 0 16px; }
+.leaf .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 12px; align-items: start; }
+.leaf .tag { font-size: 13px; color: var(--soft); }
+
+/* Very narrow, or very large text: the words come first */
+@media (max-width: 345px) { .app .leaf .row-line:has(.switch) .go { display: none; } .app .leaf .tile { width: 42px; height: 42px; } .leaf .slot:has(.tile):not(:first-child)::before { left: 70px; } }
+.app .leaf .fields > p.soft { margin-bottom: 8px; }
+
+/* Memory: the brain with a light for each line, and how many there are */
+.app .leaf .remembers { display: grid; } .app .leaf .known { text-shadow: 0 0 5px var(--black), 0 0 5px var(--black), 0 0 9px var(--black); position: relative; margin: 2px 0 24px; text-align: center; color: var(--soft); text-wrap: balance; } .app .leaf:has(.mind) h1 { position: relative; z-index: 1; }

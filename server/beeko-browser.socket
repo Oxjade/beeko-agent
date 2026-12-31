@@ -1,0 +1,17 @@
+# The browser of Beeko starts when Beeko asks for it, and ends when Beeko lets go. Only the user beeko can ask. Made by server/browser.sh.
+[Unit]
+Description=The browser of Beeko, started when it is needed
+
+[Socket]
+ListenStream=/run/beeko-browser.sock
+SocketUser=beeko
+SocketMode=0600
+RemoveOnStop=yes
+Accept=yes
+# One browser at a time: two would write into the same profile.
+MaxConnections=1
+# Here Beeko puts the one way out (guard.sock).
+ExecStartPre=/usr/bin/install -d -o beeko -g beeko-browser -m 2750 /run/beeko-browser
+
+[Install]
+WantedBy=sockets.target
