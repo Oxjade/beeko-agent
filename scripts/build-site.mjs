@@ -33,9 +33,23 @@ const fill = (text) => text.replace(/\{\{(\w+)\}\}/g, (whole, name) => {
   if (!(name in values)) throw new Error(`${whole} is not defined`);
   return values[name];
 });
+// What chats and X show when somebody shares a link to a page. They only take a full address, so it starts with "site" in
+// brand.json: a new domain is changed there and nowhere else. The picture has to stay 1200 by 630, and small enough to send.
+// X writes the title over the lower left of the picture, so it gets a short one that stays clear of Beeko's eyes.
+const shared = {
+  'index.html': { at: '', title: `${brand.name}: your own AI assistant`, short: brand.name, says: 'Text it a job from your phone. It does the work on your own server or PC, and asks you first before anything important. Free.' },
+  'guide.html': { at: 'guide.html', title: `${brand.name} guide: install it, connect your phone, choose your AI`, short: `${brand.name} guide`, says: `How to run ${brand.name} on your own server or PC, and what works today.` },
+};
+function shareHtml(page) {
+  if (!shared[page]) throw new Error(`${page} has no words for its link preview`);
+  const { at, title, short, says } = shared[page], home = `${brand.site.replace(/\/$/, '')}/`, picture = `${home}preview.jpg`;
+  const tags = { 'og:type': 'website', 'og:site_name': brand.name, 'og:url': home + at, 'og:title': title, 'og:description': says, 'og:image': picture, 'og:image:type': 'image/jpeg', 'og:image:width': 1200, 'og:image:height': 630, 'og:image:alt': `${brand.name}, a glass ball with two white eyes, looks up and asks: What do you need done?` };
+  return [`<link rel="canonical" href="${home + at}">`, ...Object.entries(tags).map(([name, value]) => `<meta property="${name}" content="${value}">`), '<meta name="twitter:card" content="summary_large_image">', `<meta name="twitter:title" content="${short}">`, `<meta name="twitter:image" content="${picture}">`].join('\n');
+}
 const pages = readdirSync(src).filter((file) => file.endsWith('.html')), texts = {};
 for (const page of pages) {
   values.menu = menuHtml({ ...brand, demo, open, page });
+  values.share = shareHtml(page);
   writeFileSync(join(out, page), texts[page] = fill(fill(read('site', 'src', page))));
 }
 const app = join(out, 'try');
@@ -53,5 +67,6 @@ const scripts = ['site.js', ...pages.map((page) => page.replace('.html', '.js'))
 const made = await build({ entryPoints: scripts, bundle: true, minify: true, format: 'esm', target: 'es2022', outdir: out, metafile: true, legalComments: 'none' });
 for (const face of ['geist', 'geist-mono']) copyFileSync(join(fonts, face, 'files', `${face}-latin-wght-normal.woff2`), join(out, 'fonts', `${face}.woff2`));
 copyFileSync(join(fonts, 'geist', 'LICENSE'), join(out, 'fonts', 'LICENSE.txt'));
+copyFileSync(join(src, 'preview.jpg'), join(out, 'preview.jpg'));
 writeFileSync(join(out, 'icon.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1=".2" y1="0" x2=".8" y2="1">${glow.map((c, i) => `<stop offset="${i / (glow.length - 1)}" stop-color="${c}"/>`).join('')}</linearGradient></defs><rect width="64" height="64" rx="32" fill="url(#g)"/><g fill="${colors.text}"><rect x="19" y="22" width="9" height="19" rx="4.5"/><rect x="36" y="22" width="9" height="19" rx="4.5"/></g></svg>`);
 console.log(`Website built in ${out} (${Object.entries(made.metafile.outputs).map(([file, { bytes }]) => `${basename(file)} ${Math.round(bytes / 1024)} KB`).join(', ')})`);
